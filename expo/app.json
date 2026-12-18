@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Interclubs Xàtiva 2027",
+    "slug": "p66e638fbf5654bcf8fed0c2c47a5d0df",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p66e638fbf5654bcf8fed0c2c47a5d0df",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.interclubsxativa2027.hfjm8t"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.interclubsxativa2027.hfjm8t"
+    }
+  }
+}
