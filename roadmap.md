@@ -8,3 +8,5 @@
 - [ ] Edición desde Mantenimiento: espera a saber quién debe poder editar.
 - [ ] Ficha del árbitro principal 2027 (nombre y contacto): espera a que el usuario lo indique.
 - [ ] Pichichi del club: espera a los resultados de la temporada.
+- [ ] Crónicas de los equipos (fotos, texto o audio) subidas desde la app a la web: espera a saber qué web y quién publica.
+- [ ] Notas de prensa relacionadas con el equipo, vistas en la app: espera a saber de qué web salen.
