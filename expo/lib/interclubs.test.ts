@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { countdownLabel, daysUntil, nextRound, rounds } from "./interclubs";
+import { categories, countdownLabel, daysUntil, nextRound, rounds, teams } from "./interclubs";
 
 describe("calendario Interclubs 2027", () => {
   test("son 11 rondas, del 9 de enero al 3 de abril", () => {
@@ -34,5 +34,23 @@ describe("calendario Interclubs 2027", () => {
     expect(countdownLabel(0)).toBe("Se juega hoy");
     expect(countdownLabel(1)).toBe("Se juega mañana");
     expect(countdownLabel(22)).toBe("Faltan 22 días");
+  });
+});
+
+describe("equipos del club", () => {
+  test("son los cinco de la app anterior", () => {
+    expect(teams.map((t) => t.name)).toEqual([
+      "Recreativos Saetabis",
+      "Dental Pablo Fos Xàtiva B",
+      "Nacherfix Xàtiva C",
+      "Primitiva de Xàtiva D",
+      "Promoción",
+    ]);
+  });
+
+  test("sólo tienen categoría los que figuran en la lista provisional de la FACV, y esa categoría existe", () => {
+    const withCategory = teams.filter((t) => t.category);
+    expect(withCategory.map((t) => t.category)).toEqual(["Segunda Autonómica", "Primera Provincial"]);
+    for (const t of withCategory) expect(categories.some((c) => c.name === t.category)).toBe(true);
   });
 });

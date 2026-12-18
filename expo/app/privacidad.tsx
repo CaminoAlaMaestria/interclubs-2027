@@ -9,7 +9,7 @@ export default function PrivacidadScreen() {
         <RuleRow title="Qué se guarda en tu móvil" body="Sólo si has elegido el modo claro o el oscuro." />
         <RuleRow
           title="Conexiones"
-          body="Para mostrar las últimas noticias, la app consulta ajedrezvalenciano.com. Al abrir un enlace de la FACV, de la FIDE o de esa web, se aplican sus propias políticas."
+          body="Para mostrar las últimas noticias, la app consulta ajedrezvalenciano.com. Al abrir un enlace de la FACV, de la FIDE, de Chess Stalker o de esa web, se aplican sus propias políticas."
         />
         <RuleRow title="Permisos" body="No usa la ubicación, la cámara, los contactos ni las notificaciones." />
         <RuleRow title="Responsable" body={CLUB} />

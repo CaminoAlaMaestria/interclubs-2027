@@ -16,6 +16,7 @@ import {
   CALENDAR_DATE,
   countdownLabel,
   daysUntil,
+  GROUPS_DATE,
   isoToShort,
   isPublished,
   keyDates,
@@ -25,6 +26,7 @@ import {
   rounds,
   shortDate,
   START_TIME,
+  teams,
   weekdayDate,
 } from "@/lib/interclubs";
 import { READABLE_WIDTH } from "@/lib/layout";
@@ -131,6 +133,23 @@ export default function InterclubsScreen() {
         </View>
 
         <View className="bg-background" style={[column, { paddingHorizontal: space.margin }]}>
+          <SectionTitle>Equipos del club</SectionTitle>
+          <Group>
+            {teams.map((t) => (
+              <View key={t.name} className="min-h-[52px] flex-row items-center gap-item px-inset py-item">
+                <Text className="flex-1 text-[17px] font-semibold leading-[22px]">{t.name}</Text>
+                <Text className={cn("text-[15px] leading-[21px]", t.category ? "text-foreground" : "text-muted-foreground")}>
+                  {t.category ?? "Por confirmar"}
+                </Text>
+              </View>
+            ))}
+          </Group>
+          <Source>
+            {isPublished(GROUPS_DATE, now)
+              ? "Categorías de la distribución provisional de la FACV. Segunda Provincial y Promoción se inscriben de nuevo cada temporada."
+              : `Categorías de la distribución provisional de la FACV. Segunda Provincial y Promoción se inscriben de nuevo cada temporada; la lista definitiva sale el ${longDate(GROUPS_DATE)}.`}
+          </Source>
+
           <SectionTitle>Calendario</SectionTitle>
           <Group inset={space.inset + 36 + space.item}>
             {rounds.map((r) => {

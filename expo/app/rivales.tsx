@@ -20,6 +20,7 @@ export default function RivalesScreen() {
 
       <SectionTitle>Dónde mirar</SectionTitle>
       <Group>
+        <LinkRow title="Chess Stalker" detail="Aperturas y estadísticas de un jugador de Chess.com, Lichess o FIDE" url={links.chessStalker} />
         <LinkRow title="Orden de fuerzas de cualquier club" detail="FACV" url={links.ordenFuerzas} />
         <LinkRow title="ELO y partidas de un jugador" detail="Buscador de la FIDE" url={links.fide} />
         <LinkRow title="Equipos por categoría" detail="Distribución provisional, PDF de la FACV" url={links.categorias} />

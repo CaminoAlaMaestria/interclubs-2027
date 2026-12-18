@@ -15,6 +15,8 @@ export const links = {
   dispositivos: "https://www.facv.org/2018/2018-circular-22.pdf",
   noticias: "https://www.ajedrezvalenciano.com/search/label/interclubs2027",
   fide: "https://ratings.fide.com/",
+  rankingFacv: "https://www.facv.org/ranking-facv",
+  chessStalker: "https://chessstalker.com/",
   facvPrivacidad: "https://www.facv.org/privacidad",
 } as const;
 
@@ -100,6 +102,21 @@ export const articles: Article[] = [
     url: "https://www.facv.org/circular-33-2026-licencias-de-deportistas-y-clubes-2027-2",
     source: "FACV",
   },
+];
+
+export type Team = { name: string; category?: string };
+
+/**
+ * The club's teams, by the names they had in the 2026 app. The category is the one in the FACV's provisional
+ * distribution of 20-11-2026; Segunda Provincial and Promoción are not in that list, because clubs enter them
+ * again every season, so those teams have no category until the definitive list.
+ */
+export const teams: Team[] = [
+  { name: "Recreativos Saetabis", category: "Segunda Autonómica" },
+  { name: "Dental Pablo Fos Xàtiva B", category: "Primera Provincial" },
+  { name: "Nacherfix Xàtiva C" },
+  { name: "Primitiva de Xàtiva D" },
+  { name: "Promoción" },
 ];
 
 export type Category = { name: string; groups: string[]; boards: string; up: string; down: string };

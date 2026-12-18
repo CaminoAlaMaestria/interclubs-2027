@@ -77,6 +77,12 @@ export default function RankingScreen() {
         ))}
       </Group>
 
+      <SectionTitle>Rankings de jugadores</SectionTitle>
+      <Group>
+        <LinkRow title="Ranking FACV" detail="Se puede filtrar por club: Primitiva Xàtiva" url={links.rankingFacv} />
+        <LinkRow title="Ranking FIDE" detail="Buscador de jugadores de la FIDE" url={links.fide} />
+      </Group>
+
       <SectionTitle>En la FACV</SectionTitle>
       <Group>
         <LinkRow title="Resultados y clasificaciones" detail="Página del Interclubs 2027" url={links.facvInfo} />
