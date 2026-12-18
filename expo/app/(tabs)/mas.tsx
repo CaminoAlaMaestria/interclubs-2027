@@ -1,0 +1,68 @@
+import { Image } from "expo-image";
+import { Link, type Href } from "expo-router";
+import type { AndroidSymbol, SFSymbol } from "expo-symbols";
+import { Pressable, View } from "react-native";
+
+import { Group, Icon, SectionTitle, TabScreen } from "@/components/blocks";
+import { Toggle } from "@/components/native";
+import { Text } from "@/components/ui/Text";
+import { setDarkMode } from "@/lib/appearance";
+import { CLUB, SEASON } from "@/lib/interclubs";
+import { useAppColorScheme, useThemeColors } from "@/lib/theme";
+
+type Item = { href: Href; title: string; sf: SFSymbol; android: AndroidSymbol };
+
+const sections: Item[] = [
+  { href: "/arbitro", title: "Árbitro interclubs", sf: "flag", android: "flag" },
+  { href: "/rivales", title: "Estudiar rivales", sf: "scope", android: "my_location" },
+  { href: "/grupos", title: "Grupos", sf: "square.grid.2x2", android: "grid_view" },
+  { href: "/mantenimiento", title: "Mantenimiento", sf: "wrench", android: "build" },
+];
+
+function NavRow({ item }: { item: Item }) {
+  const c = useThemeColors();
+  return (
+    <Link href={item.href} asChild>
+      <Pressable accessibilityRole="link" className="min-h-[52px] flex-row items-center gap-item px-inset active:bg-secondary">
+        <Icon sf={item.sf} android={item.android} color={c.primary} />
+        <Text className="flex-1 text-[17px] leading-[22px]">{item.title}</Text>
+        <Icon sf="chevron.right" color={c.mutedForeground} size={16} />
+      </Pressable>
+    </Link>
+  );
+}
+
+export default function MasScreen() {
+  const dark = useAppColorScheme() === "dark";
+  return (
+    <TabScreen title="Más">
+      <View className="mt-inset">
+        <Group inset={16 + 22 + 12}>
+          {sections.map((item) => (
+            <NavRow key={item.title} item={item} />
+          ))}
+        </Group>
+      </View>
+
+      <SectionTitle>Aspecto</SectionTitle>
+      <View className="rounded-card bg-card px-inset py-inline">
+        <Toggle label="Modo oscuro" value={dark} onChange={setDarkMode} />
+      </View>
+
+      <SectionTitle>Sobre la app</SectionTitle>
+      <Group inset={16 + 22 + 12}>
+        <NavRow item={{ href: "/privacidad", title: "Política de privacidad", sf: "lock", android: "lock" }} />
+      </Group>
+
+      <View className="mt-pause items-center gap-item">
+        <Image
+          source={require("../../assets/icon.png")}
+          style={{ width: 88, height: 88, borderRadius: 20 }}
+          accessibilityLabel={`Escudo del ${CLUB}`}
+        />
+        <Text className="text-center text-[22px] font-extrabold leading-[28px] tracking-tight">Interclubs {SEASON}</Text>
+        <Text className="text-center text-[15px] text-muted-foreground">{CLUB}</Text>
+      </View>
+    </TabScreen>
+  );
+}

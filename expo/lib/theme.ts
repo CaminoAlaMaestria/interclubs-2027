@@ -11,40 +11,47 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
+// Idea: the club's notice board in the pocket: the badge's royal blue, the knight's amber for what comes next.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f5f6fb",
+    foreground: "#0a1033",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#0a1033",
+    primary: "#1a2aa0",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e8eaf4",
+    secondaryForeground: "#0a1033",
+    muted: "#e8eaf4",
+    mutedForeground: "#535a7a",
+    destructive: "#c81e1e",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e1e4f0",
+    input: "#e8eaf4",
+    accent: "#b04c08",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#060b2a",
+    foreground: "#f1f3ff",
+    card: "#101742",
+    cardForeground: "#f1f3ff",
+    primary: "#8ea2ff",
+    primaryForeground: "#060b2a",
+    secondary: "#182052",
+    secondaryForeground: "#f1f3ff",
+    muted: "#182052",
+    mutedForeground: "#a6aed0",
+    destructive: "#ff6b61",
+    destructiveForeground: "#060b2a",
+    border: "#222b5e",
+    input: "#182052",
+    accent: "#ffa24d",
   },
 } as const;
+
+// The navy the badge and the hero picture sit on; the same in both appearances.
+export const heroNavy = "#03104a";
+export const heroAmber = "#ffa24d";
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];

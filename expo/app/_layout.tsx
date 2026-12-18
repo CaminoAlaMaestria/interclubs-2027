@@ -5,7 +5,7 @@ import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -17,7 +17,8 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { loadAppearance } from "../lib/appearance";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -70,6 +71,20 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
+  useEffect(() => {
+    // After the web seed above, so a saved choice from the switch in Más wins over the phone's setting.
+    void loadAppearance();
+  }, []);
+
+  const colors = palette[scheme];
+  const pushed = (title: string) => ({
+    headerShown: true,
+    title,
+    headerBackTitle: "Más",
+    headerShadowVisible: false,
+    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+  });
+
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
   if (!entranceReady) return null;
 
@@ -89,9 +104,17 @@ export default function RootLayout() {
                   <Stack
                     screenOptions={{
                       headerShown: false,
+                      contentStyle: { backgroundColor: colors.background },
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="arbitro" options={pushed("Árbitro interclubs")} />
+                    <Stack.Screen name="rivales" options={pushed("Estudiar rivales")} />
+                    <Stack.Screen name="grupos" options={pushed("Grupos")} />
+                    <Stack.Screen name="mantenimiento" options={pushed("Mantenimiento")} />
+                    <Stack.Screen name="privacidad" options={pushed("Política de privacidad")} />
+                  </Stack>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>
