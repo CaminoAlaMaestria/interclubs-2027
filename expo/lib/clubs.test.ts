@@ -21,15 +21,28 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Sueca B")).toBe("sueca");
   });
 
+  test("los escudos del antiguo blog del club llegan a sus equipos de 2027", () => {
+    expect(crestOf("Alberic")).toBe("alberic");
+    expect(crestOf("Motilla Alzira C")).toBe("alzira");
+    expect(crestOf("Xeraco Inplasva B")).toBe("xeraco");
+    expect(crestOf("Silla Integrants Col·lectius")).toBe("silla");
+    expect(crestOf("Jaque Mate Torrent")).toBe("jaque-mate-torrent");
+    expect(crestOf('Manuel "Eduardo Pérez"')).toBe("manuel");
+    expect(crestOf("Aldaia Educart")).toBe("aldaia");
+    expect(crestOf("Drac Negre")).toBe("drac-negre");
+    expect(crestOf("Basilio C")).toBe("basilio");
+    expect(crestOf("Torrefiel")).toBe("torrefiel");
+  });
+
   test("un club sin escudo no toma el de otro", () => {
-    expect(crestOf("Alberic")).toBeUndefined();
+    expect(crestOf("Fomento de Gandía B")).toBeUndefined();
     expect(crestOf("Alcoy")).toBeUndefined();
     expect(crestOf("Castell de Riba-roja de Túria")).toBeUndefined();
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {
     expect(initials("Fomento de Gandía B")).toBe("FG");
-    expect(initials("Alberic")).toBe("AL");
+    expect(initials("Alcoy")).toBe("AL");
     expect(initials("Dama Roja C")).toBe("DR");
   });
 

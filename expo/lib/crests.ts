@@ -1,6 +1,6 @@
 import type { ImageSource } from "expo-image";
 
-/** Crest images, by the names `crestOf` returns. Each one comes from that club's own website. */
+/** Crest images, by the names `crestOf` returns. Each one comes from that club's own website, or from the club's old Overblog. */
 export const crests: Record<string, ImageSource> = {
   alaquas: require("../assets/escudos/alaquas.png"),
   albal: require("../assets/escudos/albal.png"),
@@ -23,4 +23,14 @@ export const crests: Record<string, ImageSource> = {
   sueca: require("../assets/escudos/sueca.png"),
   "tabiya-alcoy": require("../assets/escudos/tabiya-alcoy.png"),
   xabia: require("../assets/escudos/xabia.png"),
+  alberic: require("../assets/escudos/alberic.png"),
+  aldaia: require("../assets/escudos/aldaia.png"),
+  alzira: require("../assets/escudos/alzira.png"),
+  basilio: require("../assets/escudos/basilio.png"),
+  "drac-negre": require("../assets/escudos/drac-negre.png"),
+  "jaque-mate-torrent": require("../assets/escudos/jaque-mate-torrent.png"),
+  manuel: require("../assets/escudos/manuel.png"),
+  silla: require("../assets/escudos/silla.png"),
+  torrefiel: require("../assets/escudos/torrefiel.png"),
+  xeraco: require("../assets/escudos/xeraco.png"),
 };

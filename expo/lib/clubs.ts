@@ -184,6 +184,17 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["sueca", ["sueca"]],
   ["tabiya-alcoy", ["tabiya"]],
   ["xabia", ["xabia"]],
+  // From the result cards the club posted on its old Overblog (2016–2017).
+  ["alberic", ["alberic"]],
+  ["aldaia", ["aldaia"]],
+  ["alzira", ["alzira"]],
+  ["basilio", ["basilio"]],
+  ["drac-negre", ["drac negre"]],
+  ["jaque-mate-torrent", ["jaque mate"]],
+  ["manuel", ["manuel"]],
+  ["silla", ["silla"]],
+  ["torrefiel", ["torrefiel"]],
+  ["xeraco", ["xeraco"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */
