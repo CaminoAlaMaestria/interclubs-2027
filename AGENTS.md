@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Chronicle files
+- The `cronicas` bucket has no signed-out read: show a published chronicle's photos or audio to signed-out visitors through server-made signed URLs, never by reopening the bucket. Why: unpublished files stay private.
