@@ -13,6 +13,9 @@ import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 type Item = { href: Href; title: string; sf: SFSymbol; android: AndroidSymbol };
 
 const sections: Item[] = [
+  { href: "/calendario", title: "Calendario", sf: "calendar", android: "calendar_today" },
+  { href: "/fechas-clave", title: "Fechas clave", sf: "clock", android: "schedule" },
+  { href: "/diario", title: "Diario de la competición", sf: "doc.text", android: "description" },
   { href: "/arbitro", title: "Árbitro interclubs", sf: "flag", android: "flag" },
   { href: "/rivales", title: "Estudiar rivales", sf: "scope", android: "my_location" },
   { href: "/grupos", title: "Grupos", sf: "square.grid.2x2", android: "grid_view" },
