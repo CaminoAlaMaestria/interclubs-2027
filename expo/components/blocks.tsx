@@ -88,14 +88,14 @@ export function LinkRow({ title, detail, url }: { title: string; detail?: string
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={detail ? `${title}, ${detail}` : title}
-      onPress={() => openLink(url)}
+      onPress={() => openLink(url, title)}
       className="min-h-[52px] flex-row items-center gap-item px-inset py-item active:bg-secondary"
     >
       <View className="flex-1 gap-inline">
         <Text className="text-[17px] leading-[22px]">{title}</Text>
         {detail ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{detail}</Text> : null}
       </View>
-      <Icon sf="arrow.up.right" android="open_in_new" color={c.mutedForeground} size={18} />
+      <Icon sf="chevron.right" color={c.mutedForeground} size={18} />
     </Pressable>
   );
 }
@@ -130,11 +130,11 @@ export function OpenButton({ label, url }: { label: string; url: string }) {
   return (
     <Pressable
       accessibilityRole="link"
-      onPress={() => openLink(url)}
+      onPress={() => openLink(url, label)}
       className="mt-inset min-h-[52px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-inset active:opacity-80"
     >
       <Text className="text-[17px] font-semibold text-primary-foreground">{label}</Text>
-      <Icon sf="arrow.up.right" android="open_in_new" color={c.primaryForeground} size={18} />
+      <Icon sf="chevron.right" color={c.primaryForeground} size={18} />
     </Pressable>
   );
 }

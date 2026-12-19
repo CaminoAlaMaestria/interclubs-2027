@@ -74,6 +74,12 @@ export default function RootLayout() {
   useEffect(() => {
     // After the web seed above, so a saved choice from the switch in Más wins over the phone's setting.
     void loadAppearance();
+    // Offline web (PWA): cache the whole app on first visit so it opens with
+    // no coverage afterwards. Native already carries everything in the binary.
+    if (Platform.OS === "web") {
+      const nav = (globalThis as { navigator?: { serviceWorker?: { register: (u: string) => Promise<unknown> } } }).navigator;
+      nav?.serviceWorker?.register("/sw.js").catch(() => {});
+    }
   }, []);
 
   const colors = palette[scheme];
@@ -117,6 +123,7 @@ export default function RootLayout() {
                     <Stack.Screen name="grupos" options={pushed("Grupos")} />
                     <Stack.Screen name="mantenimiento" options={pushed("Mantenimiento")} />
                     <Stack.Screen name="privacidad" options={pushed("Política de privacidad")} />
+                    <Stack.Screen name="ver" options={pushed("Página externa")} />
                   </Stack>
                 </ExpandHost>
                 <ToastHost />

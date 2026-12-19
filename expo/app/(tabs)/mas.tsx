@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Link, type Href } from "expo-router";
+import { router, type Href } from "expo-router";
 import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 import { Pressable, View } from "react-native";
 
@@ -25,13 +25,19 @@ const sections: Item[] = [
 function NavRow({ item }: { item: Item }) {
   const c = useThemeColors();
   return (
-    <Link href={item.href} asChild>
-      <Pressable accessibilityRole="link" className="min-h-[52px] flex-row items-center gap-item px-inset active:bg-secondary">
+    // router.push on press, not <Link asChild>: on web the anchor that Link
+    // clones around the Pressable swallowed taps on phones, so rows such as
+    // "Diario de la competición" appeared to do nothing.
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={item.title}
+        onPress={() => router.push(item.href)}
+        className="min-h-[52px] flex-row items-center gap-item px-inset active:bg-secondary"
+      >
         <Icon sf={item.sf} android={item.android} color={c.primary} />
         <Text className="flex-1 text-[17px] leading-[22px]">{item.title}</Text>
         <Icon sf="chevron.right" color={c.mutedForeground} size={16} />
       </Pressable>
-    </Link>
   );
 }
 

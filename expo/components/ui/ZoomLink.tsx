@@ -1,4 +1,4 @@
-import { Link, Stack, type Href } from "expo-router";
+import { type Link, router, Stack, type Href } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
@@ -35,13 +35,12 @@ const transparentHeaderOptions = {
 } as const;
 
 // Web build: a plain push. ZoomLink.ios.tsx grows the detail out of the card; ZoomLink.android.tsx adds the menu.
+// router.push on press rather than <Link asChild>, whose cloned anchor swallowed taps on phones.
 export function ZoomLink({ href, style, accessibilityLabel, children }: ZoomLinkProps) {
   return (
-    <Link href={href} asChild>
-      <Pressable accessibilityLabel={accessibilityLabel} style={StyleSheet.flatten(style)}>
-        {children}
-      </Pressable>
-    </Link>
+    <Pressable accessibilityRole="link" accessibilityLabel={accessibilityLabel} onPress={() => router.push(href)} style={StyleSheet.flatten(style)}>
+      {children}
+    </Pressable>
   );
 }
 
