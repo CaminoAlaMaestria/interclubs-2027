@@ -1,0 +1,39 @@
+import { describe, expect, test } from "bun:test";
+
+import { categoryTeams, crestOf, initials, OWN_CREST } from "./clubs";
+
+describe("escudos de los clubes", () => {
+  test("los equipos del club llevan el escudo de La Primitiva, se llamen como se llamen", () => {
+    expect(crestOf("Recreativos Saetabis")).toBe(OWN_CREST);
+    expect(crestOf("Dental Pablo Fos Xàtiva B")).toBe(OWN_CREST);
+    expect(crestOf("Nacherfix Xàtiva C")).toBe(OWN_CREST);
+    expect(crestOf("Primitiva de Xàtiva D")).toBe(OWN_CREST);
+  });
+
+  test("el otro club de Xàtiva lleva su propio escudo", () => {
+    expect(crestOf("Escacs Xàtiva: la Ruta dels Borja")).toBe("escacs-xativa");
+  });
+
+  test("los filiales llevan el escudo de su club", () => {
+    expect(crestOf("Quart C")).toBe("quart");
+    expect(crestOf("CHE Gambito Benimaclet D")).toBe("gambito-benimaclet");
+    expect(crestOf("Camp Morvedre D")).toBe("camp-morvedre");
+    expect(crestOf("Sueca B")).toBe("sueca");
+  });
+
+  test("un club sin escudo no toma el de otro", () => {
+    expect(crestOf("Alberic")).toBeUndefined();
+    expect(crestOf("Alcoy")).toBeUndefined();
+    expect(crestOf("Castell de Riba-roja de Túria")).toBeUndefined();
+  });
+
+  test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {
+    expect(initials("Fomento de Gandía B")).toBe("FG");
+    expect(initials("Alberic")).toBe("AL");
+    expect(initials("Dama Roja C")).toBe("DR");
+  });
+
+  test("categorías de la distribución provisional: 12, 24, 36 y 60 equipos", () => {
+    expect(categoryTeams.map((c) => c.teams.length)).toEqual([12, 24, 36, 60]);
+  });
+});

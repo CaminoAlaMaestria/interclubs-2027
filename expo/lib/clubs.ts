@@ -1,0 +1,218 @@
+// Teams per category from the FACV's provisional distribution of 20-11-2026 (2027-interclubs-categorias.pdf),
+// and which club each team belongs to, so a team can be shown with its club's crest.
+
+export type CategoryTeams = { category: string; teams: string[] };
+
+export const categoryTeams: CategoryTeams[] = [
+  {
+    category: "División de Honor",
+    teams: [
+      "Andreu Paterna",
+      "Camp de Morvedre",
+      "EVA Manises",
+      "CHE Gambito Benimaclet",
+      "La Vila Marcelux",
+      "Mislata SAB Asesores Inforchess.com",
+      "Monteolivete",
+      "Ribera Baixa L'Agricultura",
+      "Silla Integrants Col·lectius",
+      "Sueca",
+      "Vila-real",
+      "Xeraco",
+    ],
+  },
+  {
+    category: "Primera Autonómica",
+    teams: [
+      "Alaquàs",
+      "Alcoy",
+      "Alfaz del Pi",
+      "Alonis",
+      "Andreu Paterna B",
+      "ASSSA Enric Valor",
+      "ASSSA Enric Valor B",
+      "Ateneo Elx",
+      "Ateneo Marítimo",
+      "Basilio",
+      "Capablanca Torrevieja",
+      "Carcaixent",
+      "CHE Gambito Benimaclet B",
+      "Círculo Mercantil Castellón",
+      "Edapa",
+      "Escacs Xàtiva: la Ruta dels Borja",
+      "La Vila B",
+      "Meliana",
+      "Mislata SAB Asesores Inforchess.com B",
+      "Monteolivete B",
+      "Quart",
+      "Raspeig",
+      "Silla Integrants Col·lectius B",
+      "Xàbia",
+    ],
+  },
+  {
+    category: "Segunda Autonómica",
+    teams: [
+      "Albal",
+      "Alberic",
+      "Ateneo Elx B",
+      "Ateneo Marítimo B",
+      "Basilio B",
+      "Basilio C",
+      "Beniganim",
+      "Benimodo",
+      "Burjassot",
+      "Calp",
+      "Camp de Morvedre B",
+      "Castell de Riba-roja de Túria",
+      "Castillo de Marines",
+      "Chaturanga - S.C.D. San Blas",
+      "CHE Gambito Benimaclet C",
+      "Dama Negra",
+      "Dama Roja",
+      "Drac Negre",
+      "Edapa B",
+      "Enguerino Bañó Orbezo",
+      "Escola Escacs Castelló",
+      "Fomento de Gandía",
+      "Gestalguinos",
+      "Ibi",
+      "Jaque Mate Torrent",
+      "Mate de Cox",
+      "Motilla Alzira",
+      "Mutxamel",
+      "Oliva",
+      "Rafa Bayarri de Alboraya",
+      "Raspeig B",
+      "Recreativos Saetabis",
+      "Ribera Baixa - L'Agricultura C",
+      "Tabiya Alcoy",
+      "Tablero Santapolero",
+      "Xeraco Inplasva B",
+    ],
+  },
+  {
+    category: "Primera Provincial",
+    teams: [
+      "Adm. Fincas RG Montserrat",
+      "Alaquàs B",
+      "Albal B",
+      "Aldaia Educart",
+      "Alfaz del Pi B",
+      "Algemesí",
+      "Alonis B",
+      "Andreu Paterna C",
+      "Aspe",
+      "ASSSA Enric Valor C",
+      "Benetússer",
+      "Benifaió",
+      "Borriana",
+      "Burjassot B",
+      "Burjassot C",
+      "Camp de Morvedre C",
+      "Camp de Túria",
+      "Camp Morvedre D",
+      "Capablanca Torrevieja B",
+      "CHE Gambito Benimaclet D",
+      "Chessngo",
+      "Círculo Mercantil Castellón B",
+      "Club de Ajedrez Olivereta",
+      "Dama Guardamar Esphouses",
+      "Dama Negra B",
+      "Dama Roja B",
+      "Dama Roja C",
+      "Dental Pablo Fos Xàtiva B",
+      "Els Voltors",
+      "Enroc Castelló de Rugat",
+      "Escacs Novelda",
+      "Escola Castelló B",
+      "Fast Carlet",
+      "Fomento de Gandía B",
+      "L'Olleria",
+      "Manuel \"Eduardo Pérez\"",
+      "Marines B",
+      "Massanassa",
+      "Meliana B",
+      "Mislata SAB Asesores Inforchess.com C",
+      "Monteolivete C",
+      "Motilla Alzira B",
+      "Motilla Alzira C",
+      "Muro",
+      "Quart B",
+      "Quart C",
+      "Ribera Baixa - L'Agricultura B",
+      "Ruy López",
+      "Silla Integrants Col·lectius C",
+      "Sueca B",
+      "Torrefiel",
+      "Utiel",
+      "Utiel B",
+      "Vila-real B",
+      "Vila-real C",
+      "Vila-real D",
+      "Villena",
+      "Xàbia B",
+      "Xeraco C",
+      "Zugzwang",
+    ],
+  },
+];
+
+/** The club's own crest, for its five teams whatever their sponsor's name is. */
+export const OWN_CREST = "primitiva-xativa";
+
+/** Crest file name → the words that identify that club in a team's name. Only clubs whose crest we have. */
+const CREST_WORDS: [crest: string, words: string[]][] = [
+  ["primitiva-xativa", ["recreativos saetabis", "dental pablo fos xativa", "nacherfix xativa", "primitiva"]],
+  ["escacs-xativa", ["escacs xativa"]],
+  ["alaquas", ["alaquas"]],
+  ["albal", ["albal"]],
+  ["algemesi", ["algemesi"]],
+  ["aspe", ["aspe"]],
+  ["ateneo-maritimo", ["ateneo maritimo"]],
+  ["benetusser", ["benetusser"]],
+  ["camp-morvedre", ["camp de morvedre", "camp morvedre"]],
+  ["chessngo", ["chessngo"]],
+  ["circulo-mercantil", ["circulo mercantil"]],
+  ["gambito-benimaclet", ["gambito benimaclet"]],
+  ["massanassa", ["massanassa"]],
+  ["mislata", ["mislata"]],
+  ["monteolivete", ["monteolivete"]],
+  ["novelda", ["novelda"]],
+  ["quart", ["quart"]],
+  ["ribera-baixa", ["ribera baixa"]],
+  ["sueca", ["sueca"]],
+  ["tabiya-alcoy", ["tabiya"]],
+  ["xabia", ["xabia"]],
+];
+
+/** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */
+export function plain(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** The crest of the club a team plays for, or undefined when we do not have that club's crest. */
+export function crestOf(team: string): string | undefined {
+  const name = ` ${plain(team)} `;
+  return CREST_WORDS.find(([, words]) => words.some((w) => name.includes(` ${w} `)))?.[0];
+}
+
+const FILLER = new Set(["de", "del", "la", "el", "els", "l", "d", "club", "ajedrez", "escacs", "che", "adm"]);
+
+/** Up to two letters for a club without a crest: "Fomento de Gandía B" → "FG". */
+export function initials(team: string): string {
+  const words = plain(team)
+    .split(" ")
+    .filter((w) => w.length > 0);
+  // A trailing single letter is the team (B, C, D), not the club.
+  if (words.length > 1 && words[words.length - 1]!.length === 1) words.pop();
+  const main = words.filter((w) => !FILLER.has(w));
+  const use = main.length > 0 ? main : words;
+  if (use.length === 1) return use[0]!.slice(0, 2).toUpperCase();
+  return (use[0]![0]! + use[1]![0]!).toUpperCase();
+}

@@ -167,22 +167,6 @@ export const categories: Category[] = [
   },
 ];
 
-/** Sorteo de División de Honor, 8-12-2026. */
-export const divisionHonor = [
-  "Andreu Paterna",
-  "Camp de Morvedre",
-  "EVA Manises",
-  "CHE Gambito Benimaclet",
-  "La Vila Marcelux",
-  "Mislata SAB Asesores Inforchess.com",
-  "Monteolivete",
-  "Ribera Baixa L'Agricultura",
-  "Silla Integrants Col·lectius",
-  "Sueca",
-  "Vila-real",
-  "Xeraco",
-];
-
 export type Scoring = { points: string; label: string };
 
 export const scoring8: Scoring[] = [

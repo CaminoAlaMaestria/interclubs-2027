@@ -2,7 +2,12 @@ import { View } from "react-native";
 
 import { Group, LinkRow, PushedScreen, SectionTitle, Source } from "@/components/blocks";
 import { Text } from "@/components/ui/Text";
-import { categories, divisionHonor, links } from "@/lib/interclubs";
+import { space } from "@/lib/theme";
+import { TeamRow } from "@/components/crest";
+import { categoryTeams } from "@/lib/clubs";
+import { categories, links, teams } from "@/lib/interclubs";
+
+const ownTeams = new Set(teams.map((t) => t.name));
 
 export default function GruposScreen() {
   return (
@@ -27,14 +32,16 @@ export default function GruposScreen() {
         </View>
       ))}
 
-      <SectionTitle>Equipos de División de Honor</SectionTitle>
-      <View className="rounded-card bg-card p-inset">
-        {divisionHonor.map((team) => (
-          <Text key={team} className="text-[17px] leading-[28px]">
-            {team}
-          </Text>
-        ))}
-      </View>
+      {categoryTeams.map((cat) => (
+        <View key={cat.category}>
+          <SectionTitle>{`Equipos de ${cat.category}`}</SectionTitle>
+          <Group inset={space.inset + 36 + space.item}>
+            {cat.teams.map((team) => (
+              <TeamRow key={team} team={team} own={ownTeams.has(team)} />
+            ))}
+          </Group>
+        </View>
+      ))}
 
       <SectionTitle>En la FACV</SectionTitle>
       <Group>
@@ -42,7 +49,7 @@ export default function GruposScreen() {
         <LinkRow title="Estructura, ascensos y descensos" detail="Anexo de las bases, PDF" url={links.estructura} />
       </Group>
       <Source>
-        Grupos de la página del Interclubs 2027 y Circular 36/2026 de la FACV. La composición definitiva se publica el 28 de diciembre.
+        Equipos de la distribución provisional de la FACV; Segunda Provincial y Promoción no están en ella. La composición definitiva de los grupos se publica el 28 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
       </Source>
     </PushedScreen>
   );

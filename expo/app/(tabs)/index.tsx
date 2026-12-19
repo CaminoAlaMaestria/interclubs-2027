@@ -6,6 +6,7 @@ import { Platform, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Group, Icon, LinkRow, SectionTitle, Source } from "@/components/blocks";
+import { MatchCard } from "@/components/crest";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useNow } from "@/components/native";
 import { DisplayText } from "@/components/ui/DisplayText";
@@ -133,21 +134,22 @@ export default function InterclubsScreen() {
         </View>
 
         <View className="bg-background" style={[column, { paddingHorizontal: space.margin }]}>
-          <SectionTitle>Equipos del club</SectionTitle>
-          <Group>
+          <SectionTitle>{next ? "Próxima jornada" : "Equipos del club"}</SectionTitle>
+          <View className="gap-item">
             {teams.map((t) => (
-              <View key={t.name} className="min-h-[52px] flex-row items-center gap-item px-inset py-item">
-                <Text className="flex-1 text-[17px] font-semibold leading-[22px]">{t.name}</Text>
-                <Text className={cn("text-[15px] leading-[21px]", t.category ? "text-foreground" : "text-muted-foreground")}>
-                  {t.category ?? "Por confirmar"}
-                </Text>
-              </View>
+              <MatchCard
+                key={t.name}
+                home={t.name}
+                own="home"
+                caption={next ? `Ronda ${next.number} · ${shortDate(next.date)} · ${START_TIME}` : "Temporada terminada"}
+                detail={t.category ?? "Categoría por confirmar"}
+              />
             ))}
-          </Group>
+          </View>
           <Source>
             {isPublished(GROUPS_DATE, now)
-              ? "Categorías de la distribución provisional de la FACV. Segunda Provincial y Promoción se inscriben de nuevo cada temporada."
-              : `Categorías de la distribución provisional de la FACV. Segunda Provincial y Promoción se inscriben de nuevo cada temporada; la lista definitiva sale el ${longDate(GROUPS_DATE)}.`}
+              ? "Los rivales de cada equipo todavía no están cargados en la app. Categorías de la distribución provisional de la FACV."
+              : `Los rivales se sabrán el ${longDate(CALENDAR_DATE)}, con el calendario. Categorías de la distribución provisional de la FACV. Segunda Provincial y Promoción se inscriben de nuevo cada temporada; la lista definitiva sale el ${longDate(GROUPS_DATE)}.`}
           </Source>
 
           <SectionTitle>Calendario</SectionTitle>
