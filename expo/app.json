@@ -1,21 +1,17 @@
 {
   "expo": {
-    "name": "Interclubs Xàtiva 2027",
-    "slug": "p66e638fbf5654bcf8fed0c2c47a5d0df",
+    "name": "Remix of Interclubs Xàtiva 202",
+    "slug": "p77d5f61f2afe4c3e91ccc056e5ebc0c2",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "p66e638fbf5654bcf8fed0c2c47a5d0df",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "scheme": "p77d5f61f2afe4c3e91ccc056e5ebc0c2",
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.interclubsxativa2027.hfjm8t"
+      "bundleIdentifier": "app.interclubsxativa2027.sj2z86"
     },
     "web": {
       "bundler": "metro",
@@ -32,7 +28,7 @@
       "expo-audio"
     ],
     "android": {
-      "package": "app.interclubsxativa2027.hfjm8t"
+      "package": "app.interclubsxativa2027.sj2z86"
     }
   }
 }

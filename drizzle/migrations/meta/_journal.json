@@ -1,13 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1797637860267,
-      "tag": "0000_club_accounts_chronicles_press",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
