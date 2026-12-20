@@ -263,8 +263,9 @@ export default function TableroScreen() {
   const [mode, setMode] = useState<Mode>("centipeones");
   const [notation, setNotation] = useState<Notation>("figuritas");
   const [multipv, setMultipv] = useState(3);
-  const [thinkMs, setThinkMs] = useState(2000);
   const [autoAnalyze, setAutoAnalyze] = useState(true);
+  /** Generación del análisis en curso: descarta resultados de posiciones anteriores. */
+  const analyzeGenRef = useRef(0);
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [engineStatus, setEngineStatus] = useState(
     "Motor Stockfish: cargando…",
@@ -366,21 +367,35 @@ export default function TableroScreen() {
 
   useEffect(() => { setPgnText(displayPgn()); }, [notation, displayPgn, annotations, totalTime]);
 
+  /**
+   * El módulo piensa sin límite (go infinite) en la posición actual hasta
+   * que se haga el siguiente movimiento —entonces pasa a pensar en la nueva
+   * posición— o se pulse «Parar módulo». Sin selector de tiempo.
+   */
   const analyze = useCallback(async () => {
     if (!Stockfish.available) return;
+    const gen = ++analyzeGenRef.current;
     setAnalyzing(true);
     const result = await engineRef.current.analyze(
       gameRef.current.fen(),
-      { multipv: mode === "tactico" ? 3 : multipv, movetimeMs: mode === "tactico" ? Math.max(thinkMs, 3000) : thinkMs },
-      setLines,
+      { multipv: mode === "tactico" ? 3 : multipv, infinite: true },
+      (updated) => {
+        if (analyzeGenRef.current !== gen) return;
+        setLines(updated);
+        const info = engineRef.current.info;
+        setEngineStatus(
+          `Stockfish ${info.version}${info.source === "actualizado" ? " (actualizado solo desde el CDN)" : ""} · pensando sin límite · ${updated[0]?.depth ?? 0} semijugadas de profundidad`,
+        );
+      },
     );
+    if (analyzeGenRef.current !== gen) return; // ya piensa en otra posición
     setLines(result);
     setAnalyzing(false);
     const info = engineRef.current.info;
     setEngineStatus(
-      `Stockfish ${info.version}${info.source === "actualizado" ? " (actualizado solo desde el CDN)" : ""} · ${result[0]?.depth ?? 0} semijugadas de profundidad`,
+      `Stockfish ${info.version}${info.source === "actualizado" ? " (actualizado solo desde el CDN)" : ""} · parado en ${result[0]?.depth ?? 0} semijugadas de profundidad`,
     );
-  }, [mode, multipv, thinkMs]);
+  }, [mode, multipv]);
 
   useEffect(() => {
     if (autoAnalyze && Stockfish.available) {
@@ -461,6 +476,7 @@ export default function TableroScreen() {
       return;
     }
     stopRef.current = false;
+    analyzeGenRef.current++; // el análisis infinito anterior ya no manda
     setAnalyzing(true);
     setGameReport(["Analizando partida jugada a jugada…"]);
     const replay = new Chess();
@@ -483,7 +499,9 @@ export default function TableroScreen() {
     }
     void prevCp;
     setAnalyzing(false);
-    void analyze();
+    // Al terminar, vuelve a pensar sin límite en la posición actual,
+    // salvo que se haya pulsado «Parar módulo».
+    if (!stopRef.current) void analyze();
   }
 
   async function copyPgn() {
@@ -741,26 +759,22 @@ export default function TableroScreen() {
         {[1, 2, 3].map((n) => (
           <Chip key={n} label={String(n)} active={multipv === n} onPress={() => setMultipv(n)} />
         ))}
-        <Text className="text-[14px] font-semibold">Tiempo:</Text>
-        {[
-          { ms: 1000, label: "1 s" },
-          { ms: 2000, label: "2 s" },
-          { ms: 5000, label: "5 s" },
-        ].map((t) => (
-          <Chip key={t.ms} label={t.label} active={thinkMs === t.ms} onPress={() => setThinkMs(t.ms)} />
-        ))}
       </View>
+      <Text className="mt-item text-[14px] text-muted-foreground">
+        El módulo piensa sin límite en la posición hasta el siguiente movimiento o hasta pulsar «Parar módulo».
+      </Text>
       <View className="mt-item flex-row flex-wrap gap-item">
         <Chip label={autoAnalyze ? "Automático ✓" : "Automático"} active={autoAnalyze} onPress={() => setAutoAnalyze((v) => !v)} />
         <Chip label={showBestArrow ? "Flecha mejor jugada ✓" : "Flecha mejor jugada"} active={showBestArrow} onPress={() => setShowBestArrow((v) => !v)} />
       </View>
       <View className="mt-item flex-row gap-item">
-        <ActionButton label={analyzing ? "Analizando…" : "Analizar posición"} primary onPress={() => void analyze()} />
+        <ActionButton label={analyzing ? "Pensando…" : "Analizar posición"} primary onPress={() => void analyze()} />
         <ActionButton label="Analizar partida" onPress={() => void analyzeGame()} />
         <ActionButton
           label="Parar módulo"
           onPress={() => {
             stopRef.current = true;
+            analyzeGenRef.current++;
             engineRef.current.stop();
             setAutoAnalyze(false);
             setAnalyzing(false);

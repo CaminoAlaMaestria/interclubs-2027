@@ -118,6 +118,10 @@ export class Stockfish {
   private worker: WorkerLike | null = null;
   private listeners = new Set<(line: string) => void>();
   private ready: Promise<boolean> | null = null;
+  /** Búsqueda en curso: al pedir otra hay que pararla y consumir su bestmove. */
+  private activeSearch: { cancel: () => Promise<void> } | null = null;
+  private stopping: Promise<void> | null = null;
+  private searchSeq = 0;
 
   static get available(): boolean {
     if (Platform.OS === "web") return typeof (globalThis as { Worker?: unknown }).Worker === "function";
@@ -201,16 +205,64 @@ export class Stockfish {
 
   /**
    * Analiza una posición. Devuelve las líneas MultiPV pedidas, actualizándose
-   * con onUpdate mientras profundiza. Resuelve con las líneas finales.
+   * con onUpdate mientras profundiza. Con `infinite` piensa sin límite
+   * (`go infinite`) hasta que se pulse parar o se pida otra posición (al
+   * hacer el siguiente movimiento); la promesa resuelve entonces con las
+   * líneas alcanzadas. Sin `infinite`, resuelve al terminar por profundidad
+   * o tiempo (análisis de partida jugada a jugada).
    */
   async analyze(
     fen: string,
-    opts: { multipv: number; movetimeMs?: number; depth?: number },
+    opts: { multipv: number; movetimeMs?: number; depth?: number; infinite?: boolean },
     onUpdate?: (lines: EngineLine[]) => void,
   ): Promise<EngineLine[]> {
     if (!(await this.start())) return [];
+    const mySeq = ++this.searchSeq;
+    // Si había una búsqueda en curso (p. ej. infinita en la posición
+    // anterior), se para y se espera su bestmove antes de empezar la nueva,
+    // para que no se crucen las líneas de una posición con otra.
+    if (this.activeSearch) {
+      const prev = this.activeSearch;
+      this.activeSearch = null;
+      this.stopping = prev.cancel();
+    }
+    if (this.stopping) {
+      const wait = this.stopping;
+      try {
+        await wait;
+      } finally {
+        if (this.stopping === wait) this.stopping = null;
+      }
+    }
+    if (mySeq !== this.searchSeq) return []; // sustituida por una petición más nueva
     return new Promise((resolve) => {
       const lines = new Map<number, EngineLine>();
+      let done = false;
+      const entry = {
+        cancel: () =>
+          new Promise<void>((res) => {
+            const offWait = this.onLine((line) => {
+              if (line.startsWith("bestmove")) {
+                offWait();
+                finish();
+                res();
+              }
+            });
+            this.send("stop");
+            setTimeout(() => {
+              offWait();
+              finish();
+              res();
+            }, 3000);
+          }),
+      };
+      const finish = () => {
+        if (done) return;
+        done = true;
+        off();
+        if (this.activeSearch === entry) this.activeSearch = null;
+        resolve([...lines.values()].sort((a, b) => a.multipv - b.multipv));
+      };
       const off = this.onLine((line) => {
         if (line.startsWith("info ") && line.includes(" pv ")) {
           const get = (key: string) => {
@@ -230,14 +282,19 @@ export class Stockfish {
             onUpdate?.([...lines.values()].sort((a, b) => a.multipv - b.multipv));
           }
         } else if (line.startsWith("bestmove")) {
-          off();
-          resolve([...lines.values()].sort((a, b) => a.multipv - b.multipv));
+          finish();
         }
       });
-      this.send("stop");
+      this.activeSearch = entry;
       this.send(`setoption name MultiPV value ${Math.min(3, Math.max(1, opts.multipv))}`);
       this.send(`position fen ${fen}`);
-      this.send(opts.depth ? `go depth ${opts.depth}` : `go movetime ${opts.movetimeMs ?? 2000}`);
+      this.send(
+        opts.infinite
+          ? "go infinite"
+          : opts.depth
+            ? `go depth ${opts.depth}`
+            : `go movetime ${opts.movetimeMs ?? 2000}`,
+      );
     });
   }
 
