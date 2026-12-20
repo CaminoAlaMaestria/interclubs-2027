@@ -7,13 +7,15 @@ import Svg, { Defs, Line, Marker, Polygon } from "react-native-svg";
 import { PushedScreen, SectionTitle, Source } from "@/components/blocks";
 import { Text } from "@/components/ui/Text";
 import { type EngineLine, Stockfish } from "@/lib/stockfish";
+import { StockfishHost } from "@/lib/stockfish-host";
 import { useThemeColors } from "@/lib/theme";
 
 /* Tablero de análisis: piezas y colores a elegir, selección de casillas,
    flechas, Stockfish con 1-3 variantes, reloj opcional, guardado local,
    PGN (copiar/compartir/descargar/importar) y análisis centipeones,
-   táctico y posicional. En web el motor es Stockfish WASM (ver
-   lib/stockfish.ts); en nativo el tablero funciona y el motor avisa. */
+   táctico y posicional. Motor Stockfish WASM en web y empaquetado en la
+   app Android (WebView oculta, ver lib/stockfish-host.tsx). Visor con
+   avance/retroceso de jugadas y envío a PGN Scribe. */
 
 const GLYPHS: Record<string, Record<string, string>> = {
   clasico: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" },
@@ -199,6 +201,8 @@ export default function TableroScreen() {
   const engineRef = useRef(new Stockfish());
   const [fen, setFen] = useState(gameRef.current.fen());
   const [history, setHistory] = useState<Move[]>([]);
+  const movesRef = useRef<string[]>([]); // SAN de la partida completa
+  const [ply, setPly] = useState(0); // jugada que se está viendo (0 = inicio)
   const [selected, setSelected] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [pieceStyle, setPieceStyle] = useState<string>("clasico");
@@ -215,7 +219,7 @@ export default function TableroScreen() {
   const [autoAnalyze, setAutoAnalyze] = useState(true);
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [engineStatus, setEngineStatus] = useState(
-    Stockfish.available ? "Motor Stockfish: cargando…" : "Motor no disponible en la app nativa; el tablero, el PGN y el guardado funcionan. En la web sí analiza.",
+    "Motor Stockfish: cargando…",
   );
   const [analyzing, setAnalyzing] = useState(false);
   const [gameReport, setGameReport] = useState<string[]>([]);
@@ -230,7 +234,12 @@ export default function TableroScreen() {
 
   const notationRef = useRef<Notation>("figuritas");
   notationRef.current = notation;
-  const displayPgn = useCallback(() => convertPgn(gameRef.current.pgn(), notationRef.current), []);
+  const fullPgn = useCallback(() => {
+    const g = new Chess();
+    movesRef.current.forEach((san) => { try { g.move(san); } catch { /* */ } });
+    return g.pgn();
+  }, []);
+  const displayPgn = useCallback(() => convertPgn(fullPgn(), notationRef.current), [fullPgn]);
   const game = gameRef.current;
   const theme = BOARD_THEMES.find((t) => t.id === boardTheme) ?? BOARD_THEMES[0];
   const glyphs = GLYPHS[pieceStyle] ?? GLYPHS.clasico;
@@ -242,10 +251,31 @@ export default function TableroScreen() {
 
   const sync = useCallback(() => {
     setFen(gameRef.current.fen());
-    setHistory(gameRef.current.history({ verbose: true }));
+    const full = new Chess();
+    movesRef.current.forEach((san) => { try { full.move(san); } catch { /* */ } });
+    setHistory(full.history({ verbose: true }));
     setSelected(null);
-    setPgnText(convertPgn(gameRef.current.pgn(), notationRef.current));
+    setPgnText(convertPgn(full.pgn(), notationRef.current));
   }, []);
+
+  /** Visor: salta a una jugada sin perder la partida. */
+  const gotoPly = useCallback((target: number) => {
+    const total = movesRef.current.length;
+    const next = Math.max(0, Math.min(total, target));
+    const g = new Chess();
+    movesRef.current.slice(0, next).forEach((san) => { try { g.move(san); } catch { /* */ } });
+    gameRef.current = g;
+    setPly(next);
+    setLines([]);
+    sync();
+  }, [sync]);
+
+  const loadGame = useCallback((g: Chess) => {
+    movesRef.current = g.history();
+    gameRef.current = g;
+    setPly(movesRef.current.length);
+    sync();
+  }, [sync]);
 
   /* Preferencias y partidas guardadas. */
   useEffect(() => {
@@ -328,6 +358,9 @@ export default function TableroScreen() {
       try {
         const move = game.move({ from: selected, to: name, promotion: "q" });
         if (move) {
+          // Si se mueve desde una posición anterior, la nueva jugada sustituye el futuro.
+          movesRef.current = [...movesRef.current.slice(0, ply), move.san];
+          setPly(movesRef.current.length);
           const clock = CLOCKS.find((x) => x.id === clockId);
           if (clock && clock.base > 0) {
             setTimes((t) => ({ ...t, [before]: t[before] + clock.inc }));
@@ -345,6 +378,8 @@ export default function TableroScreen() {
   }
 
   function newGame() {
+    movesRef.current = [];
+    setPly(0);
     gameRef.current = new Chess();
     setArrows([]);
     setLines([]);
@@ -357,10 +392,12 @@ export default function TableroScreen() {
 
   async function analyzeGame() {
     if (!Stockfish.available) {
-      setNotice("El análisis de partida necesita el motor: disponible en la versión web.");
+      setNotice("El motor aún no está listo; espera un momento y reintenta.");
       return;
     }
-    const moves = gameRef.current.history({ verbose: true });
+    const fullGame = new Chess();
+    movesRef.current.forEach((san) => { try { fullGame.move(san); } catch { /* */ } });
+    const moves = fullGame.history({ verbose: true });
     if (moves.length === 0) {
       setNotice("Juega o importa una partida primero.");
       return;
@@ -417,7 +454,7 @@ export default function TableroScreen() {
     try {
       const g = new Chess();
       g.loadPgn(normalizePgn(pgnText));
-      gameRef.current = g;
+      loadGame(g);
       setArrows([]);
       sync();
       setNotice("Partida importada desde el PGN.");
@@ -431,7 +468,7 @@ export default function TableroScreen() {
       id: String(Date.now()),
       name: `Partida ${new Date().toLocaleString("es-ES")}`,
       date: new Date().toISOString(),
-      pgn: game.pgn(), // guardado siempre en inglés estándar
+      pgn: fullPgn(), // guardado siempre en inglés estándar
     };
     const next = [entry, ...saved].slice(0, 30);
     setSaved(next);
@@ -439,8 +476,31 @@ export default function TableroScreen() {
     setNotice("Partida guardada en este dispositivo.");
   }
 
+  /** Enviar a PGN Scribe: no tiene API ni enlace directo público, así que se
+   *  comparte el PGN (en Android elige PGN Scribe en el menú Compartir si
+   *  acepta texto; en web se copia para pegarlo en la app). */
+  async function sendToPgnScribe() {
+    if (movesRef.current.length === 0) {
+      setNotice("Juega o importa una partida antes de enviarla a PGN Scribe.");
+      return;
+    }
+    const pgn = fullPgn();
+    if (Platform.OS === "web") {
+      const nav = globalThis as { navigator?: { clipboard?: { writeText: (t: string) => Promise<void> }; share?: (d: { title: string; text: string }) => Promise<void> } };
+      if (nav.navigator?.share) {
+        await nav.navigator.share({ title: "Partida Interclubs 2027", text: pgn }).catch(() => {});
+        setNotice("Elige PGN Scribe en el menú de compartir; si no aparece, el PGN queda copiado.");
+      }
+      await nav.navigator?.clipboard?.writeText(pgn).catch(() => {});
+      setNotice("PGN copiado: pégalo en PGN Scribe para guardarlo en su base de datos.");
+    } else {
+      await Share.share({ title: "Partida para PGN Scribe", message: pgn });
+      setNotice("Elige PGN Scribe en el menú de compartir para guardarla en su base de datos.");
+    }
+  }
+
   const board = game.board();
-  const lastMove = history[history.length - 1];
+  const lastMove = ply > 0 ? history[ply - 1] : undefined;
   const bestUci = lines[0]?.pv[0];
   const drawnArrows: (Arrow & { color: string })[] = [
     ...arrows.map((a) => ({ ...a, color: "#e08a00" })),
@@ -454,6 +514,7 @@ export default function TableroScreen() {
 
   return (
     <PushedScreen>
+      <StockfishHost />
       <Text className="text-[15px] leading-[21px] text-muted-foreground">
         Mueve tocando una pieza y su casilla destino. {engineStatus}
       </Text>
@@ -604,8 +665,8 @@ export default function TableroScreen() {
         <ActionButton
           label="Deshacer"
           onPress={() => {
-            game.undo();
-            sync();
+            movesRef.current = movesRef.current.slice(0, -1);
+            gotoPly(movesRef.current.length);
           }}
         />
         <ActionButton label="Girar" onPress={() => setFlipped((f) => !f)} />
@@ -654,7 +715,7 @@ export default function TableroScreen() {
       <View className="mt-inset gap-item rounded-card bg-card p-inset">
         {lines.length === 0 ? (
           <Text className="text-[15px] text-muted-foreground">
-            {Stockfish.available ? "Sin análisis todavía: pulsa «Analizar posición»." : "Motor disponible en la versión web de la app."}
+            {"Sin análisis todavía: pulsa «Analizar posición»."}
           </Text>
         ) : (
           lines.map((line) => (
@@ -736,11 +797,38 @@ export default function TableroScreen() {
       </View>
 
       <SectionTitle>Partida y PGN</SectionTitle>
-      <Text className="mb-item text-[15px] leading-[21px]">
-        {history.length === 0
-          ? "Sin jugadas todavía."
-          : history.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${convertSan(m.san, notation)}` : convertSan(m.san, notation))).join(" ")}
-      </Text>
+      <View className="mb-item flex-row items-center gap-item">
+        <ActionButton label="⏮" onPress={() => gotoPly(0)} />
+        <ActionButton label="◀" onPress={() => gotoPly(ply - 1)} />
+        <Text className="text-[14px] font-semibold">{ply}/{history.length}</Text>
+        <ActionButton label="▶" onPress={() => gotoPly(ply + 1)} />
+        <ActionButton label="⏭" onPress={() => gotoPly(history.length)} />
+      </View>
+      {ply < history.length ? (
+        <Text className="mb-item text-[13px] text-muted-foreground">
+          Viendo una posición anterior: si mueves una pieza, la partida sigue desde ahí y se sustituye el resto.
+        </Text>
+      ) : null}
+      <View className="mb-item flex-row flex-wrap gap-inline">
+        {history.length === 0 ? (
+          <Text className="text-[15px]">Sin jugadas todavía.</Text>
+        ) : (
+          history.map((m, i) => (
+            <Pressable
+              key={i}
+              accessibilityRole="button"
+              accessibilityLabel={`Ir a la jugada ${i + 1}`}
+              onPress={() => gotoPly(i + 1)}
+              className="rounded-full px-item py-inline active:opacity-70"
+              style={{ backgroundColor: ply === i + 1 ? c.primary : c.secondary }}
+            >
+              <Text className="text-[14px] font-semibold" style={{ color: ply === i + 1 ? c.primaryForeground : c.secondaryForeground }}>
+                {i % 2 === 0 ? `${i / 2 + 1}. ` : ""}{convertSan(m.san, notation)}
+              </Text>
+            </Pressable>
+          ))
+        )}
+      </View>
       <TextInput
         value={pgnText}
         onChangeText={setPgnText}
@@ -758,6 +846,7 @@ export default function TableroScreen() {
       </View>
       <View className="mt-item flex-row gap-item">
         <ActionButton label="Guardar partida" primary onPress={() => void saveGame()} />
+        <ActionButton label="Enviar a PGN Scribe" onPress={() => void sendToPgnScribe()} />
       </View>
 
       {saved.length > 0 ? (
@@ -773,11 +862,18 @@ export default function TableroScreen() {
                     try {
                       const g = new Chess();
                       g.loadPgn(entry.pgn);
-                      gameRef.current = g;
-                      sync();
+                      loadGame(g);
                     } catch {
                       setNotice("No se ha podido abrir esa partida.");
                     }
+                  }}
+                />
+                <Chip
+                  label="PGN Scribe"
+                  onPress={() => {
+                    const g = new Chess();
+                    try { g.loadPgn(entry.pgn); loadGame(g); } catch { /* */ }
+                    void sendToPgnScribe();
                   }}
                 />
                 <Chip

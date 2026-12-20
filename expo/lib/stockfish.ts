@@ -11,8 +11,10 @@ import { Platform } from "react-native";
  * usa la incluida. Es decir: se actualiza solo cuando sale versión nueva,
  * sin perder el funcionamiento offline.
  *
- * Nativo: no hay Worker/WASM; la pantalla lo indica y el tablero, el PGN,
- * el reloj y el guardado funcionan igual.
+ * Nativo (Android/Play Store): el mismo Stockfish WASM va empaquetado en
+ * los assets de la app (plugin plugins/with-stockfish-android.js) y corre
+ * en una WebView oculta (lib/stockfish-host.tsx) que hace de puente UCI.
+ * Sin conexión, porque el motor viaja dentro del .aab.
  */
 
 export const BUNDLED_ENGINE_VERSION = "19.0.2";
@@ -41,6 +43,18 @@ type WorkerLike = {
   onmessage: ((e: { data: unknown }) => void) | null;
   onerror: ((e: unknown) => void) | null;
 };
+
+/** Transporte UCI nativo registrado por la WebView oculta (stockfish-host). */
+type NativeTransport = {
+  post: (cmd: string) => void;
+  setHandler: (fn: (line: string) => void) => void;
+};
+let nativeTransport: NativeTransport | null = null;
+const nativeQueue: string[] = [];
+export function registerNativeStockfish(transport: NativeTransport) {
+  nativeTransport = transport;
+  nativeQueue.splice(0).forEach((cmd) => transport.post(cmd));
+}
 
 function newer(a: string, b: string): boolean {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
@@ -106,7 +120,8 @@ export class Stockfish {
   private ready: Promise<boolean> | null = null;
 
   static get available(): boolean {
-    return Platform.OS === "web" && typeof (globalThis as { Worker?: unknown }).Worker === "function";
+    if (Platform.OS === "web") return typeof (globalThis as { Worker?: unknown }).Worker === "function";
+    return true; // nativo: WebView oculta con el motor empaquetado
   }
 
   private spawn(worker: WorkerLike): Promise<boolean> {
@@ -137,6 +152,23 @@ export class Stockfish {
     if (!Stockfish.available) return Promise.resolve(false);
     if (this.ready) return this.ready;
     this.ready = (async () => {
+      if (Platform.OS !== "web") {
+        const worker: WorkerLike = {
+          postMessage: (cmd) => (nativeTransport ? nativeTransport.post(cmd) : nativeQueue.push(cmd)),
+          terminate: () => {},
+          onmessage: null,
+          onerror: null,
+        };
+        // El handler se enlaza cuando la WebView se registra; spawn pone onmessage.
+        const link = () => nativeTransport?.setHandler((line) => worker.onmessage?.({ data: line }));
+        link();
+        const iv = setInterval(() => { if (nativeTransport) { link(); clearInterval(iv); } }, 300);
+        setTimeout(() => clearInterval(iv), 15000);
+        const ok = await this.spawn(worker);
+        if (ok) this.send("isready");
+        else this.ready = null;
+        return ok;
+      }
       const latest = await latestVersion();
       if (latest && newer(latest, BUNDLED_ENGINE_VERSION)) {
         try {
