@@ -120,6 +120,7 @@ export default function RootLayout() {
                     <Stack.Screen name="diario" options={pushed("Diario de la competición")} />
                     <Stack.Screen name="arbitro" options={pushed("Árbitro interclubs")} />
                     <Stack.Screen name="rivales" options={pushed("Estudiar rivales")} />
+                    <Stack.Screen name="tablero" options={pushed("Tablero de análisis")} />
                     <Stack.Screen name="grupos" options={pushed("Grupos")} />
                     <Stack.Screen name="mantenimiento" options={pushed("Mantenimiento")} />
                     <Stack.Screen name="privacidad" options={pushed("Política de privacidad")} />

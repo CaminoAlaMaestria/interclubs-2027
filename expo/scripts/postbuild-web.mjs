@@ -5,10 +5,24 @@
  * - Points the manifest icon at the hashed icon asset of this build.
  * - Adds manifest/theme/service-worker tags to dist/index.html.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const dist = join(process.cwd(), "dist");
+
+// Stockfish WASM (GPL-3.0, npm "stockfish", lite-single): served unmodified
+// from /stockfish/ and precached below, so analysis works offline. Copied
+// from node_modules at build time; the app checks jsDelivr for a newer
+// release at runtime and self-updates when one appears (lib/stockfish.ts).
+const engineSrc = join(process.cwd(), "node_modules", "stockfish");
+if (existsSync(engineSrc)) {
+  const out = join(dist, "stockfish");
+  mkdirSync(out, { recursive: true });
+  for (const name of readdirSync(join(engineSrc, "bin"))) {
+    if (/^stockfish-\d+-lite-single\.(js|wasm)$/.test(name)) copyFileSync(join(engineSrc, "bin", name), join(out, name));
+  }
+  copyFileSync(join(engineSrc, "Copying.txt"), join(out, "Copying.txt"));
+}
 
 function walk(dir) {
   const out = [];

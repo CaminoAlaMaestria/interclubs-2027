@@ -2,7 +2,7 @@
    First visit with coverage downloads the whole app (shell, code, images,
    fonts); after that it opens and works with no connection at all.
    scripts/postbuild-web.mjs fills the precache list with every built file. */
-const CACHE = "interclubs-2027-v1";
+const CACHE = "interclubs-2027-v2";
 const PRECACHE = __PRECACHE__;
 
 self.addEventListener("install", (event) => {
@@ -28,6 +28,24 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  // A newer Stockfish downloaded from jsDelivr stays cached, so the updated
+  // engine also works with no coverage.
+  if (url.origin === "https://cdn.jsdelivr.net" && url.pathname.includes("/npm/stockfish@")) {
+    event.respondWith(
+      caches.match(request).then(
+        (hit) =>
+          hit ||
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          }),
+      ),
+    );
+    return;
+  }
   // External pages (FACV, FIDE…) are not ours to cache; the browser handles them.
   if (url.origin !== self.location.origin) return;
 

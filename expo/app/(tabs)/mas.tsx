@@ -18,6 +18,7 @@ const sections: Item[] = [
   { href: "/diario", title: "Diario de la competición", sf: "doc.text", android: "description" },
   { href: "/arbitro", title: "Árbitro interclubs", sf: "flag", android: "flag" },
   { href: "/rivales", title: "Estudiar rivales", sf: "scope", android: "my_location" },
+  { href: "/tablero", title: "Tablero de análisis", sf: "checkerboard.rectangle", android: "grid_view" },
   { href: "/grupos", title: "Grupos", sf: "square.grid.2x2", android: "grid_view" },
   { href: "/mantenimiento", title: "Mantenimiento", sf: "wrench", android: "build" },
 ];
