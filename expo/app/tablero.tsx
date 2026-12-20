@@ -2,10 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Chess, type Move, type Square } from "chess.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, Share, TextInput, useWindowDimensions, View } from "react-native";
-import Svg, { Defs, Line, Marker, Polygon } from "react-native-svg";
+import Svg, { Defs, Line, Marker, Polygon, SvgXml } from "react-native-svg";
 
 import { PushedScreen, SectionTitle, Source } from "@/components/blocks";
 import { Text } from "@/components/ui/Text";
+import { PIECE_SETS } from "@/lib/pieces";
 import { type EngineLine, Stockfish } from "@/lib/stockfish";
 import { StockfishHost } from "@/lib/stockfish-host";
 import { useThemeColors } from "@/lib/theme";
@@ -17,35 +18,47 @@ import { useThemeColors } from "@/lib/theme";
    app Android (WebView oculta, ver lib/stockfish-host.tsx). Visor con
    avance/retroceso de jugadas y envío a PGN Scribe. */
 
-const GLYPHS: Record<string, Record<string, string>> = {
-  clasico: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" },
-  contorno: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
-  letras: { k: "R", q: "D", r: "T", b: "A", n: "C", p: "P" },
-};
 const PIECE_STYLES = [
-  { id: "clasico", label: "Clásico" },
-  { id: "contorno", label: "Contorno" },
-  { id: "letras", label: "Letras" },
+  { id: "cburnett", label: "Cburnett" },
+  { id: "merida", label: "Mérida" },
+  { id: "alpha", label: "Alpha" },
+  { id: "pirouetti", label: "Pirouetti" },
 ] as const;
+/** Color de piezas: tiñe el relleno principal de blancas y negras. */
+const PIECE_COLORS = [
+  { id: "original", label: "Original", white: "", black: "" },
+  { id: "azul-rojo", label: "Azul / Rojo", white: "#7db3f0", black: "#d64545" },
+  { id: "verde-dorado", label: "Verde / Dorado", white: "#a8d8a8", black: "#c9a227" },
+  { id: "morado-naranja", label: "Morado / Naranja", white: "#c3a6e8", black: "#e07b2a" },
+  { id: "crema-gris", label: "Crema / Gris oscuro", white: "#f5eeda", black: "#444444" },
+] as const;
+function tintPiece(svg: string, color: "w" | "b", paletteId: string): string {
+  const pal = PIECE_COLORS.find((x) => x.id === paletteId);
+  if (!pal || pal.id === "original") return svg;
+  if (color === "w") return svg.replace(/#fff(fff)?\b/gi, pal.white).replace(/#ececec\b/gi, pal.white);
+  return svg.replace(/#000(000)?\b/gi, pal.black);
+}
+/** Colores de marcas PGN estándar: R rojo, G verde, B azul, Y amarillo. */
+const MARK_COLORS = [
+  { id: "G", label: "Verde", hex: "#15781b" },
+  { id: "R", label: "Rojo", hex: "#882020" },
+  { id: "B", label: "Azul", hex: "#003088" },
+  { id: "Y", label: "Amarillo", hex: "#e68f00" },
+] as const;
+const markHex = (id: string) => MARK_COLORS.find((m) => m.id === id)?.hex ?? "#15781b";
 
 const BOARD_THEMES = [
+  { id: "gris", label: "Gris", light: "#e8e8e8", dark: "#8a8a8a" },
   { id: "madera", label: "Madera", light: "#f0d9b5", dark: "#b58863" },
   { id: "azul", label: "Azul club", light: "#dee3f6", dark: "#5b6fb8" },
   { id: "verde", label: "Verde", light: "#ffffdd", dark: "#86a666" },
-  { id: "gris", label: "Gris", light: "#e8e8e8", dark: "#8a8a8a" },
   { id: "marron", label: "Torneo", light: "#ece0d1", dark: "#946f51" },
 ] as const;
-
-const CLOCKS = [
-  { id: "sin", label: "Sin reloj", base: 0, inc: 0 },
-  { id: "3+2", label: "3+2", base: 180, inc: 2 },
-  { id: "5+3", label: "5+3", base: 300, inc: 3 },
-  { id: "10+5", label: "10+5", base: 600, inc: 5 },
-  { id: "15+10", label: "15+10", base: 900, inc: 10 },
-] as const;
-
 type SavedGame = { id: string; name: string; date: string; pgn: string };
-type Arrow = { from: string; to: string };
+type Arrow = { from: string; to: string; color: string };
+type SquareMark = { sq: string; color: string };
+/** Anotaciones por jugada (índice ply, 1..n; 0 = antes de la primera). */
+type Annotation = { arrows: Arrow[]; squares: SquareMark[]; clk?: string; emt?: string };
 type Mode = "centipeones" | "tactico" | "posicional";
 type Notation = "figuritas" | "espanol" | "ingles";
 const NOTATIONS: { id: Notation; label: string }[] = [
@@ -83,7 +96,7 @@ function normalizePgn(pgn: string): string {
 }
 
 const SAVED_KEY = "tablero-partidas-v1";
-const PREFS_KEY = "tablero-preferencias-v1";
+const PREFS_KEY = "tablero-preferencias-v2";
 const FILES = "abcdefgh";
 
 function squareName(file: number, rank: number): string {
@@ -91,10 +104,6 @@ function squareName(file: number, rank: number): string {
 }
 function squareXY(sq: string): { x: number; y: number } {
   return { x: FILES.indexOf(sq[0]), y: 8 - parseInt(sq[1], 10) };
-}
-function fmtClock(sec: number): string {
-  const s = Math.max(0, Math.ceil(sec));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 /** Evaluación en texto, siempre desde el punto de vista de las blancas. */
 function evalText(line: EngineLine | undefined, turn: "w" | "b"): string {
@@ -191,6 +200,37 @@ function ActionButton({ label, onPress, primary }: { label: string; onPress: () 
   );
 }
 
+/** Lee [%cal]/[%csl]/[%clk]/[%emt] de un PGN y los asigna a cada jugada. */
+function parseAnnotations(pgn: string): Record<number, Annotation> {
+  const out: Record<number, Annotation> = {};
+  const body = pgn.replace(/^\[[^\]]*\]\s*$/gm, " ");
+  const tokens = body.match(/\{[^}]*\}|\S+/g) ?? [];
+  let plyCount = 0;
+  for (const tok of tokens) {
+    if (tok.startsWith("{")) {
+      const ann: Annotation = out[plyCount] ?? { arrows: [], squares: [] };
+      const cal = tok.match(/\[%cal ([^\]]+)\]/);
+      if (cal) ann.arrows = cal[1].split(",").map((x) => ({ color: x[0], from: x.slice(1, 3), to: x.slice(3, 5) })).filter((x) => x.from.length === 2 && x.to.length === 2);
+      const csl = tok.match(/\[%csl ([^\]]+)\]/);
+      if (csl) ann.squares = csl[1].split(",").map((x) => ({ color: x[0], sq: x.slice(1, 3) })).filter((x) => x.sq.length === 2);
+      const clk = tok.match(/\[%clk ([^\]]+)\]/); if (clk) ann.clk = clk[1].trim();
+      const emt = tok.match(/\[%emt ([^\]]+)\]/); if (emt) ann.emt = emt[1].trim();
+      out[plyCount] = ann;
+    } else if (!/^\d+\.(\.\.)?$/.test(tok) && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)) {
+      plyCount++;
+    }
+  }
+  return out;
+}
+function fmtTimeInput(v: string): string | undefined {
+  const t = v.trim(); if (!t) return undefined;
+  const parts = t.split(":").map((x) => parseInt(x, 10));
+  if (parts.some((n) => Number.isNaN(n))) return undefined;
+  const sec = parts.length === 3 ? parts[0]*3600+parts[1]*60+parts[2] : parts.length === 2 ? parts[0]*60+parts[1] : parts[0];
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), ss = sec%60;
+  return `${h}:${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
+}
+
 export default function TableroScreen() {
   const c = useThemeColors();
   const { width } = useWindowDimensions();
@@ -205,12 +245,20 @@ export default function TableroScreen() {
   const [ply, setPly] = useState(0); // jugada que se está viendo (0 = inicio)
   const [selected, setSelected] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
-  const [pieceStyle, setPieceStyle] = useState<string>("clasico");
-  const [boardTheme, setBoardTheme] = useState<string>("azul");
-  const [arrowMode, setArrowMode] = useState(false);
+  const [pieceStyle, setPieceStyle] = useState<string>("cburnett");
+  const [boardTheme, setBoardTheme] = useState<string>("gris");
+  const [markMode, setMarkMode] = useState<"mover" | "flechas" | "casillas">("mover");
   const [arrowFrom, setArrowFrom] = useState<string | null>(null);
-  const [arrows, setArrows] = useState<Arrow[]>([]);
-  const [showBestArrow, setShowBestArrow] = useState(true);
+  const [markColor, setMarkColor] = useState<string>("G");
+  const [annotations, setAnnotations] = useState<Record<number, Annotation>>({});
+  const annotationsRef = useRef<Record<number, Annotation>>({});
+  annotationsRef.current = annotations;
+  const [pieceColors, setPieceColors] = useState<string>("original");
+  const [showBestArrow, setShowBestArrow] = useState(false);
+  const [totalTime, setTotalTime] = useState("");
+  const [clkInput, setClkInput] = useState("");
+  const [emtInput, setEmtInput] = useState("");
+  const stopRef = useRef(false);
 
   const [mode, setMode] = useState<Mode>("centipeones");
   const [notation, setNotation] = useState<Notation>("figuritas");
@@ -224,25 +272,39 @@ export default function TableroScreen() {
   const [analyzing, setAnalyzing] = useState(false);
   const [gameReport, setGameReport] = useState<string[]>([]);
 
-  const [clockId, setClockId] = useState<string>("sin");
-  const [times, setTimes] = useState<{ w: number; b: number }>({ w: 0, b: 0 });
-  const [clockRunning, setClockRunning] = useState(false);
 
   const [saved, setSaved] = useState<SavedGame[]>([]);
   const [pgnText, setPgnText] = useState("");
   const [notice, setNotice] = useState("");
 
+  const totalTimeRef = useRef("");
+  totalTimeRef.current = totalTime;
   const notationRef = useRef<Notation>("figuritas");
   notationRef.current = notation;
   const fullPgn = useCallback(() => {
-    const g = new Chess();
-    movesRef.current.forEach((san) => { try { g.move(san); } catch { /* */ } });
-    return g.pgn();
+    const ann = annotationsRef.current;
+    const comment = (a?: Annotation) => {
+      if (!a) return "";
+      const parts: string[] = [];
+      if (a.arrows.length) parts.push(`[%cal ${a.arrows.map((x) => `${x.color}${x.from}${x.to}`).join(",")}]`);
+      if (a.squares.length) parts.push(`[%csl ${a.squares.map((x) => `${x.color}${x.sq}`).join(",")}]`);
+      if (a.clk) parts.push(`[%clk ${a.clk}]`);
+      if (a.emt) parts.push(`[%emt ${a.emt}]`);
+      return parts.length ? ` {${parts.join("")}}` : "";
+    };
+    const out: string[] = [];
+    if (totalTimeRef.current) out.push(`[TimeControl "${totalTimeRef.current}"]`, "");
+    const pre = comment(ann[0]);
+    if (pre) out.push(pre.trim());
+    movesRef.current.forEach((san, i) => {
+      out.push(i % 2 === 0 ? `${i / 2 + 1}. ${san}${comment(ann[i + 1])}` : `${san}${comment(ann[i + 1])}`);
+    });
+    return out.join(" ");
   }, []);
   const displayPgn = useCallback(() => convertPgn(fullPgn(), notationRef.current), [fullPgn]);
   const game = gameRef.current;
   const theme = BOARD_THEMES.find((t) => t.id === boardTheme) ?? BOARD_THEMES[0];
-  const glyphs = GLYPHS[pieceStyle] ?? GLYPHS.clasico;
+  const pieceSet = PIECE_SETS[pieceStyle] ?? PIECE_SETS.cburnett;
   const legalTargets = useMemo(() => {
     if (!selected) return new Set<string>();
     return new Set(game.moves({ square: selected as Square, verbose: true }).map((m) => m.to));
@@ -255,8 +317,8 @@ export default function TableroScreen() {
     movesRef.current.forEach((san) => { try { full.move(san); } catch { /* */ } });
     setHistory(full.history({ verbose: true }));
     setSelected(null);
-    setPgnText(convertPgn(full.pgn(), notationRef.current));
-  }, []);
+    setPgnText(convertPgn(fullPgn(), notationRef.current));
+  }, [fullPgn]);
 
   /** Visor: salta a una jugada sin perder la partida. */
   const gotoPly = useCallback((target: number) => {
@@ -283,8 +345,11 @@ export default function TableroScreen() {
       .then((raw) => {
         if (!raw) return;
         const p = JSON.parse(raw) as Record<string, unknown>;
-        if (typeof p.pieceStyle === "string") setPieceStyle(p.pieceStyle);
+        if (typeof p.pieceStyle === "string" && PIECE_SETS[p.pieceStyle]) setPieceStyle(p.pieceStyle);
         if (typeof p.boardTheme === "string") setBoardTheme(p.boardTheme);
+        if (typeof p.pieceColors === "string") setPieceColors(p.pieceColors);
+        if (typeof p.showBestArrow === "boolean") setShowBestArrow(p.showBestArrow);
+        if (typeof p.markColor === "string") setMarkColor(p.markColor);
         if (typeof p.multipv === "number") setMultipv(p.multipv);
         if (p.notation === "figuritas" || p.notation === "espanol" || p.notation === "ingles") setNotation(p.notation);
       })
@@ -296,27 +361,10 @@ export default function TableroScreen() {
   }, [sync]);
 
   useEffect(() => {
-    AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ pieceStyle, boardTheme, multipv, notation })).catch(() => {});
-  }, [pieceStyle, boardTheme, multipv, notation]);
+    AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ pieceStyle, boardTheme, multipv, notation, pieceColors, showBestArrow, markColor })).catch(() => {});
+  }, [pieceStyle, boardTheme, multipv, notation, pieceColors, showBestArrow, markColor]);
 
-  useEffect(() => { setPgnText(displayPgn()); }, [notation, displayPgn]);
-
-  /* Reloj: descuenta al bando que mueve. */
-  useEffect(() => {
-    if (!clockRunning) return;
-    const id = setInterval(() => {
-      setTimes((t) => {
-        const turn = gameRef.current.turn();
-        const next = { ...t, [turn]: Math.max(0, t[turn] - 0.25) };
-        if (next[turn] <= 0) {
-          setClockRunning(false);
-          setNotice(`Se acabó el tiempo de las ${turn === "w" ? "blancas" : "negras"}.`);
-        }
-        return next;
-      });
-    }, 250);
-    return () => clearInterval(id);
-  }, [clockRunning]);
+  useEffect(() => { setPgnText(displayPgn()); }, [notation, displayPgn, annotations, totalTime]);
 
   const analyze = useCallback(async () => {
     if (!Stockfish.available) return;
@@ -342,15 +390,31 @@ export default function TableroScreen() {
   }, [fen, autoAnalyze, analyze]);
 
   function onSquare(name: string) {
-    if (arrowMode) {
+    if (markMode === "casillas") {
+      setAnnotations((prev) => {
+        const cur = prev[ply] ?? { arrows: [], squares: [] };
+        const existing = cur.squares.find((x) => x.sq === name);
+        const squares = existing && existing.color === markColor
+          ? cur.squares.filter((x) => x.sq !== name)
+          : [...cur.squares.filter((x) => x.sq !== name), { sq: name, color: markColor }];
+        return { ...prev, [ply]: { ...cur, squares } };
+      });
+      return;
+    }
+    if (markMode === "flechas") {
       if (!arrowFrom) setArrowFrom(name);
-      else {
-        setArrows((a) => {
-          const exists = a.some((x) => x.from === arrowFrom && x.to === name);
-          return exists ? a.filter((x) => !(x.from === arrowFrom && x.to === name)) : [...a, { from: arrowFrom, to: name }];
+      else if (arrowFrom !== name) {
+        const from = arrowFrom;
+        setAnnotations((prev) => {
+          const cur = prev[ply] ?? { arrows: [], squares: [] };
+          const existing = cur.arrows.find((x) => x.from === from && x.to === name);
+          const arrows = existing && existing.color === markColor
+            ? cur.arrows.filter((x) => !(x.from === from && x.to === name))
+            : [...cur.arrows.filter((x) => !(x.from === from && x.to === name)), { from, to: name, color: markColor }];
+          return { ...prev, [ply]: { ...cur, arrows } };
         });
         setArrowFrom(null);
-      }
+      } else setArrowFrom(null);
       return;
     }
     if (selected && legalTargets.has(name)) {
@@ -359,13 +423,10 @@ export default function TableroScreen() {
         const move = game.move({ from: selected, to: name, promotion: "q" });
         if (move) {
           // Si se mueve desde una posición anterior, la nueva jugada sustituye el futuro.
+          void before;
           movesRef.current = [...movesRef.current.slice(0, ply), move.san];
+          setAnnotations((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => Number(k) <= ply)));
           setPly(movesRef.current.length);
-          const clock = CLOCKS.find((x) => x.id === clockId);
-          if (clock && clock.base > 0) {
-            setTimes((t) => ({ ...t, [before]: t[before] + clock.inc }));
-            setClockRunning(true);
-          }
           sync();
           return;
         }
@@ -381,12 +442,9 @@ export default function TableroScreen() {
     movesRef.current = [];
     setPly(0);
     gameRef.current = new Chess();
-    setArrows([]);
+    setAnnotations({});
     setLines([]);
     setGameReport([]);
-    const clock = CLOCKS.find((x) => x.id === clockId);
-    setTimes({ w: clock?.base ?? 0, b: clock?.base ?? 0 });
-    setClockRunning(false);
     sync();
   }
 
@@ -402,12 +460,14 @@ export default function TableroScreen() {
       setNotice("Juega o importa una partida primero.");
       return;
     }
+    stopRef.current = false;
     setAnalyzing(true);
     setGameReport(["Analizando partida jugada a jugada…"]);
     const replay = new Chess();
     const report: string[] = [];
     let prevCp = 0;
     for (let i = 0; i < moves.length; i++) {
+      if (stopRef.current) { report.push("Análisis parado por el usuario."); break; }
       const before = await engineRef.current.analyze(replay.fen(), { multipv: 1, depth: 14 });
       const bestCp = (before[0]?.cp ?? (before[0]?.mate ? Math.sign(before[0].mate) * 10000 : 0)) * (replay.turn() === "w" ? 1 : -1);
       const played = replay.move(moves[i].san);
@@ -455,7 +515,9 @@ export default function TableroScreen() {
       const g = new Chess();
       g.loadPgn(normalizePgn(pgnText));
       loadGame(g);
-      setArrows([]);
+      setAnnotations(parseAnnotations(pgnText));
+      const tc = pgnText.match(/\[TimeControl "([^"]+)"\]/);
+      if (tc) setTotalTime(tc[1]);
       sync();
       setNotice("Partida importada desde el PGN.");
     } catch {
@@ -502,9 +564,10 @@ export default function TableroScreen() {
   const board = game.board();
   const lastMove = ply > 0 ? history[ply - 1] : undefined;
   const bestUci = lines[0]?.pv[0];
-  const drawnArrows: (Arrow & { color: string })[] = [
-    ...arrows.map((a) => ({ ...a, color: "#e08a00" })),
-    ...(showBestArrow && bestUci ? [{ from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), color: "#1a7f37" }] : []),
+  const curAnn = annotations[ply];
+  const drawnArrows: { from: string; to: string; hex: string }[] = [
+    ...(curAnn?.arrows ?? []).map((a) => ({ from: a.from, to: a.to, hex: markHex(a.color) })),
+    ...(showBestArrow && bestUci ? [{ from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), hex: "#1a7f37" }] : []),
   ];
   const evalCp = lines[0] ? (lines[0].mate !== undefined ? Math.sign(lines[0].mate) * 1000 : (lines[0].cp ?? 0)) * (game.turn() === "w" ? 1 : -1) : 0;
   const whiteShare = 50 + 50 * (2 / (1 + Math.exp(-evalCp / 300)) - 1);
@@ -520,26 +583,6 @@ export default function TableroScreen() {
       </Text>
       {notice ? <Text className="mt-item text-[15px] font-semibold">{notice}</Text> : null}
 
-      {/* Relojes */}
-      {clockId !== "sin" ? (
-        <View className="mt-inset flex-row gap-item">
-          {(["b", "w"] as const).map((color) => (
-            <View
-              key={color}
-              className="flex-1 items-center rounded-control py-item"
-              style={{ backgroundColor: game.turn() === color ? c.primary : c.secondary }}
-            >
-              <Text className="text-[13px] font-semibold" style={{ color: game.turn() === color ? c.primaryForeground : c.mutedForeground }}>
-                {color === "w" ? "Blancas" : "Negras"}
-              </Text>
-              <Text className="text-[26px] font-extrabold" style={{ color: game.turn() === color ? c.primaryForeground : c.foreground }}>
-                {fmtClock(times[color])}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
       {/* Tablero */}
       <View className="mt-inset items-center">
         <View style={{ width: boardSize, height: boardSize, borderRadius: 10, overflow: "hidden" }}>
@@ -552,6 +595,7 @@ export default function TableroScreen() {
                 const isSelected = selected === name || arrowFrom === name;
                 const isLast = lastMove && (lastMove.from === name || lastMove.to === name);
                 const isTarget = legalTargets.has(name);
+                const sqMark = curAnn?.squares.find((x) => x.sq === name);
                 return (
                   <Pressable
                     key={name}
@@ -560,7 +604,7 @@ export default function TableroScreen() {
                     style={{
                       width: sq,
                       height: sq,
-                      backgroundColor: isSelected ? "#f6c453" : isLast ? (isLight ? "#f7ec8b" : "#dcc94e") : isLight ? theme.light : theme.dark,
+                      backgroundColor: isSelected ? "#f6c453" : sqMark ? markHex(sqMark.color) : isLast ? (isLight ? "#f7ec8b" : "#dcc94e") : isLight ? theme.light : theme.dark,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
@@ -579,19 +623,11 @@ export default function TableroScreen() {
                       <View style={{ width: sq * 0.28, height: sq * 0.28, borderRadius: sq, backgroundColor: "rgba(20,60,20,0.35)" }} />
                     ) : null}
                     {cell ? (
-                      <Text
-                        style={{
-                          fontSize: pieceStyle === "letras" ? sq * 0.52 : sq * 0.78,
-                          lineHeight: sq,
-                          fontWeight: pieceStyle === "letras" ? "800" : "400",
-                          color: cell.color === "w" ? "#ffffff" : "#111111",
-                          textShadowColor: cell.color === "w" ? "#222222" : "#eeeeee",
-                          textShadowOffset: { width: 0, height: 1 },
-                          textShadowRadius: 2,
-                        }}
-                      >
-                        {glyphs[cell.type]}
-                      </Text>
+                      <SvgXml
+                        xml={tintPiece(pieceSet[`${cell.color}${cell.type.toUpperCase()}`] ?? "", cell.color, pieceColors)}
+                        width={sq * 0.92}
+                        height={sq * 0.92}
+                      />
                     ) : null}
                     {isTarget && cell ? (
                       <View
@@ -614,7 +650,7 @@ export default function TableroScreen() {
           <View pointerEvents="none" style={{ position: "absolute", inset: 0 }}>
             <Svg width={boardSize} height={boardSize}>
               <Defs>
-                {["#e08a00", "#1a7f37"].map((color) => (
+                {[...MARK_COLORS.map((m) => m.hex), "#1a7f37"].map((color) => (
                   <Marker key={color} id={`ah-${color.slice(1)}`} markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto">
                     <Polygon points="0,0 4,2 0,4" fill={color} />
                   </Marker>
@@ -638,11 +674,11 @@ export default function TableroScreen() {
                     y1={fy}
                     x2={tx - (dx / len) * shrink}
                     y2={ty - (dy / len) * shrink}
-                    stroke={a.color}
+                    stroke={a.hex}
                     strokeWidth={sq * 0.14}
                     strokeLinecap="round"
                     opacity={0.75}
-                    markerEnd={`url(#ah-${a.color.slice(1)})`}
+                    markerEnd={`url(#ah-${a.hex.slice(1)})`}
                   />
                 );
               })}
@@ -670,16 +706,27 @@ export default function TableroScreen() {
           }}
         />
         <ActionButton label="Girar" onPress={() => setFlipped((f) => !f)} />
-        <ActionButton label={arrowMode ? "Flechas ✓" : "Flechas"} onPress={() => setArrowMode((v) => !v)} />
+        <ActionButton label={markMode === "flechas" ? "Flechas ✓" : "Flechas"} onPress={() => setMarkMode(markMode === "flechas" ? "mover" : "flechas")} />
+        <ActionButton label={markMode === "casillas" ? "Pintar ✓" : "Pintar casillas"} onPress={() => setMarkMode(markMode === "casillas" ? "mover" : "casillas")} />
       </View>
-      {arrowMode ? (
-        <Text className="mt-item text-[14px] text-muted-foreground">
-          Modo flechas: toca la casilla de origen y luego la de destino. Repetir la misma flecha la borra.
-        </Text>
+      {markMode !== "mover" ? (
+        <>
+          <View className="mt-item flex-row flex-wrap items-center gap-item">
+            <Text className="text-[14px] font-semibold">Color de marca:</Text>
+            {MARK_COLORS.map((m) => (
+              <Chip key={m.id} label={m.label} active={markColor === m.id} onPress={() => setMarkColor(m.id)} />
+            ))}
+          </View>
+          <Text className="mt-item text-[14px] text-muted-foreground">
+            {markMode === "flechas"
+              ? "Toca origen y destino para dibujar la flecha en la jugada que estás viendo; repetirla la borra. Queda en el PGN como [%cal]."
+              : "Toca casillas para pintarlas en la jugada que estás viendo; repetirlas las borra. Quedan en el PGN como [%csl]."}
+          </Text>
+        </>
       ) : null}
-      {arrows.length > 0 ? (
+      {curAnn && (curAnn.arrows.length > 0 || curAnn.squares.length > 0) ? (
         <View className="mt-item flex-row">
-          <ActionButton label="Borrar flechas" onPress={() => setArrows([])} />
+          <ActionButton label="Borrar marcas de esta jugada" onPress={() => setAnnotations((prev) => ({ ...prev, [ply]: { ...prev[ply], arrows: [], squares: [] } }))} />
         </View>
       ) : null}
 
@@ -710,6 +757,16 @@ export default function TableroScreen() {
       <View className="mt-item flex-row gap-item">
         <ActionButton label={analyzing ? "Analizando…" : "Analizar posición"} primary onPress={() => void analyze()} />
         <ActionButton label="Analizar partida" onPress={() => void analyzeGame()} />
+        <ActionButton
+          label="Parar módulo"
+          onPress={() => {
+            stopRef.current = true;
+            engineRef.current.stop();
+            setAutoAnalyze(false);
+            setAnalyzing(false);
+            setNotice("Módulo parado.");
+          }}
+        />
       </View>
 
       <View className="mt-inset gap-item rounded-card bg-card p-inset">
@@ -758,7 +815,7 @@ export default function TableroScreen() {
         </>
       ) : null}
 
-      <SectionTitle>Aspecto y reloj</SectionTitle>
+      <SectionTitle>Aspecto y tiempos</SectionTitle>
       <View className="flex-row flex-wrap items-center gap-item">
         <Text className="text-[14px] font-semibold">Notación:</Text>
         {NOTATIONS.map((n) => (
@@ -778,23 +835,37 @@ export default function TableroScreen() {
         ))}
       </View>
       <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Reloj:</Text>
-        {CLOCKS.map((clock) => (
-          <Chip
-            key={clock.id}
-            label={clock.label}
-            active={clockId === clock.id}
-            onPress={() => {
-              setClockId(clock.id);
-              setTimes({ w: clock.base, b: clock.base });
-              setClockRunning(false);
-            }}
-          />
+        <Text className="text-[14px] font-semibold">Color piezas:</Text>
+        {PIECE_COLORS.map((pc) => (
+          <Chip key={pc.id} label={pc.label} active={pieceColors === pc.id} onPress={() => setPieceColors(pc.id)} />
         ))}
-        {clockId !== "sin" ? (
-          <Chip label={clockRunning ? "Pausar" : "Marcha"} active={clockRunning} onPress={() => setClockRunning((v) => !v)} />
-        ) : null}
       </View>
+      <Text className="mt-inset text-[14px] leading-[20px] text-muted-foreground">
+        Tiempos de la partida (opcional, no es un reloj de juego): anota el tiempo total y, en cada jugada, el que le quedaba al jugador y/o lo que tardó. Queda en el PGN como [%clk] y [%emt].
+      </Text>
+      <View className="mt-item flex-row flex-wrap items-center gap-item">
+        <Text className="text-[14px] font-semibold">Tiempo total:</Text>
+        <TextInput value={totalTime} onChangeText={setTotalTime} placeholder="90+30" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo total de la partida" className="min-h-[40px] min-w-[110px] rounded-control bg-card px-item text-[14px]" style={{ color: c.foreground }} />
+      </View>
+      <View className="mt-item flex-row flex-wrap items-center gap-item">
+        <Text className="text-[14px] font-semibold">Jugada {ply} · le quedaba:</Text>
+        <TextInput value={clkInput} onChangeText={setClkInput} placeholder="1:25:30" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo restante en esta jugada" className="min-h-[40px] min-w-[100px] rounded-control bg-card px-item text-[14px]" style={{ color: c.foreground }} />
+        <Text className="text-[14px] font-semibold">tardó:</Text>
+        <TextInput value={emtInput} onChangeText={setEmtInput} placeholder="2:15" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo empleado en esta jugada" className="min-h-[40px] min-w-[90px] rounded-control bg-card px-item text-[14px]" style={{ color: c.foreground }} />
+        <Chip
+          label="Anotar tiempo"
+          onPress={() => {
+            if (ply === 0) { setNotice("Avanza a una jugada para anotar su tiempo."); return; }
+            setAnnotations((prev) => ({ ...prev, [ply]: { ...prev[ply], arrows: prev[ply]?.arrows ?? [], squares: prev[ply]?.squares ?? [], clk: fmtTimeInput(clkInput), emt: fmtTimeInput(emtInput) } }));
+            setNotice(`Tiempo anotado en la jugada ${ply}.`);
+          }}
+        />
+      </View>
+      {curAnn?.clk || curAnn?.emt ? (
+        <Text className="mt-item text-[14px] text-muted-foreground">
+          En esta jugada: {curAnn.clk ? `le quedaba ${curAnn.clk}` : ""}{curAnn.clk && curAnn.emt ? " · " : ""}{curAnn.emt ? `tardó ${curAnn.emt}` : ""}
+        </Text>
+      ) : null}
 
       <SectionTitle>Partida y PGN</SectionTitle>
       <View className="mb-item flex-row items-center gap-item">
@@ -823,7 +894,7 @@ export default function TableroScreen() {
               style={{ backgroundColor: ply === i + 1 ? c.primary : c.secondary }}
             >
               <Text className="text-[14px] font-semibold" style={{ color: ply === i + 1 ? c.primaryForeground : c.secondaryForeground }}>
-                {i % 2 === 0 ? `${i / 2 + 1}. ` : ""}{convertSan(m.san, notation)}
+                {i % 2 === 0 ? `${i / 2 + 1}. ` : ""}{convertSan(m.san, notation)}{annotations[i + 1]?.clk ? ` ⏱${annotations[i + 1].clk}` : ""}
               </Text>
             </Pressable>
           ))
@@ -863,6 +934,7 @@ export default function TableroScreen() {
                       const g = new Chess();
                       g.loadPgn(entry.pgn);
                       loadGame(g);
+                      setAnnotations(parseAnnotations(entry.pgn));
                     } catch {
                       setNotice("No se ha podido abrir esa partida.");
                     }
@@ -895,7 +967,7 @@ export default function TableroScreen() {
       </ScrollView>
       <Source>
         Motor Stockfish (GPL-3.0) en WebAssembly: analiza en tu dispositivo, sin enviar la partida a ningún servidor. Se comprueba si hay versión nueva y se
-        actualiza solo; sin conexión usa la última guardada. Reglas con chess.js (BSD).
+        actualiza solo; sin conexión usa la última guardada. Reglas con chess.js (BSD). Piezas cburnett (Colin M.L. Burnett, GFDL/BSD/GPL), Mérida (Armando Hernandez Marroquin, GFDL), Alpha y Pirouetti, vía lichess.
       </Source>
     </PushedScreen>
   );
