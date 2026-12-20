@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Chess, type Move, type Square } from "chess.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, Share, TextInput, useWindowDimensions, View } from "react-native";
 import Svg, { Defs, Line, Marker, Polygon, SvgXml } from "react-native-svg";
 
@@ -32,12 +32,12 @@ const PIECE_COLORS = [
   { id: "morado-naranja", label: "Morado / Naranja", white: "#c3a6e8", black: "#e07b2a" },
   { id: "crema-gris", label: "Crema / Gris oscuro", white: "#f5eeda", black: "#444444" },
 ] as const;
-function tintPiece(svg: string, color: "w" | "b", paletteId: string): string {
-  const pal = PIECE_COLORS.find((x) => x.id === paletteId);
-  if (!pal || pal.id === "original") return svg;
-  if (color === "w") return svg.replace(/#fff(fff)?\b/gi, pal.white).replace(/#ececec\b/gi, pal.white);
-  return svg.replace(/#000(000)?\b/gi, pal.black);
+function tintPiece(svg: string, color: "w" | "b", white: string, black: string): string {
+  if (color === "w") return white ? svg.replace(/#fff(fff)?\b/gi, white).replace(/#ececec\b/gi, white) : svg;
+  return black ? svg.replace(/#000(000)?\b/gi, black) : svg;
 }
+/** Paleta de muestras para elegir color (nativo; en web además selector del sistema). */
+const SWATCHES = ["#ffffff","#f5eeda","#e8e8e8","#f0d9b5","#ffffdd","#dee3f6","#a8d8a8","#7db3f0","#c3a6e8","#f6c453","#e07b2a","#d64545","#c9a227","#86a666","#5b6fb8","#946f51","#b58863","#8a8a8a","#444444","#000000"];
 /** Colores de marcas PGN estándar: R rojo, G verde, B azul, Y amarillo. */
 const MARK_COLORS = [
   { id: "G", label: "Verde", hex: "#15781b" },
@@ -200,6 +200,47 @@ function ActionButton({ label, onPress, primary }: { label: string; onPress: () 
   );
 }
 
+/** Selector de color: en web, paleta nativa del navegador; en nativo, muestras + hex. */
+function ColorPicker({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
+  const c = useThemeColors();
+  return (
+    <View className="gap-inline">
+      <View className="flex-row items-center gap-item">
+        <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: value, borderWidth: 1, borderColor: c.border }} />
+        <Text className="flex-1 text-[14px] font-semibold">{label}</Text>
+        {Platform.OS === "web"
+          ? createElement("input", {
+              type: "color",
+              value,
+              "aria-label": label,
+              onChange: (e: { target: { value: string } }) => onChange(e.target.value),
+              style: { width: 52, height: 36, border: "none", padding: 0, background: "transparent", cursor: "pointer" },
+            })
+          : null}
+        <TextInput
+          value={value}
+          onChangeText={(t) => { if (/^#[0-9a-fA-F]{6}$/.test(t.trim())) onChange(t.trim().toLowerCase()); }}
+          accessibilityLabel={`${label} en hexadecimal`}
+          autoCapitalize="none"
+          className="min-h-[36px] min-w-[92px] rounded-control bg-secondary px-item text-[13px]"
+          style={{ color: c.foreground }}
+        />
+      </View>
+      <View className="flex-row flex-wrap gap-inline">
+        {SWATCHES.map((hex) => (
+          <Pressable
+            key={hex}
+            accessibilityRole="button"
+            accessibilityLabel={`${label}: ${hex}`}
+            onPress={() => onChange(hex)}
+            style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: hex, borderWidth: value === hex ? 3 : 1, borderColor: value === hex ? c.primary : c.border }}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 /** Lee [%cal]/[%csl]/[%clk]/[%emt] de un PGN y los asigna a cada jugada. */
 function parseAnnotations(pgn: string): Record<number, Annotation> {
   const out: Record<number, Annotation> = {};
@@ -254,6 +295,11 @@ export default function TableroScreen() {
   const annotationsRef = useRef<Record<number, Annotation>>({});
   annotationsRef.current = annotations;
   const [pieceColors, setPieceColors] = useState<string>("original");
+  const [customWhite, setCustomWhite] = useState("#ffffff");
+  const [customBlack, setCustomBlack] = useState("#000000");
+  const [customLight, setCustomLight] = useState("#e8e8e8");
+  const [customDark, setCustomDark] = useState("#8a8a8a");
+  const [engineOn, setEngineOn] = useState(true);
   const [showBestArrow, setShowBestArrow] = useState(false);
   const [totalTime, setTotalTime] = useState("");
   const [clkInput, setClkInput] = useState("");
@@ -305,7 +351,12 @@ export default function TableroScreen() {
   }, []);
   const displayPgn = useCallback(() => convertPgn(fullPgn(), notationRef.current), [fullPgn]);
   const game = gameRef.current;
-  const theme = BOARD_THEMES.find((t) => t.id === boardTheme) ?? BOARD_THEMES[0];
+  const theme = boardTheme === "personalizado"
+    ? { id: "personalizado", label: "Personalizado", light: customLight, dark: customDark }
+    : BOARD_THEMES.find((t) => t.id === boardTheme) ?? BOARD_THEMES[0];
+  const piecePalette = pieceColors === "personalizado"
+    ? { white: customWhite, black: customBlack }
+    : PIECE_COLORS.find((x) => x.id === pieceColors) ?? PIECE_COLORS[0];
   const pieceSet = PIECE_SETS[pieceStyle] ?? PIECE_SETS.cburnett;
   const legalTargets = useMemo(() => {
     if (!selected) return new Set<string>();
@@ -350,6 +401,10 @@ export default function TableroScreen() {
         if (typeof p.pieceStyle === "string" && PIECE_SETS[p.pieceStyle]) setPieceStyle(p.pieceStyle);
         if (typeof p.boardTheme === "string") setBoardTheme(p.boardTheme);
         if (typeof p.pieceColors === "string") setPieceColors(p.pieceColors);
+        if (typeof p.customWhite === "string") setCustomWhite(p.customWhite);
+        if (typeof p.customBlack === "string") setCustomBlack(p.customBlack);
+        if (typeof p.customLight === "string") setCustomLight(p.customLight);
+        if (typeof p.customDark === "string") setCustomDark(p.customDark);
         if (typeof p.showBestArrow === "boolean") setShowBestArrow(p.showBestArrow);
         if (typeof p.markColor === "string") setMarkColor(p.markColor);
         if (typeof p.multipv === "number") setMultipv(p.multipv);
@@ -363,8 +418,8 @@ export default function TableroScreen() {
   }, [sync]);
 
   useEffect(() => {
-    AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ pieceStyle, boardTheme, multipv, notation, pieceColors, showBestArrow, markColor })).catch(() => {});
-  }, [pieceStyle, boardTheme, multipv, notation, pieceColors, showBestArrow, markColor]);
+    AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ pieceStyle, boardTheme, multipv, notation, pieceColors, customWhite, customBlack, customLight, customDark, showBestArrow, markColor })).catch(() => {});
+  }, [pieceStyle, boardTheme, multipv, notation, pieceColors, customWhite, customBlack, customLight, customDark, showBestArrow, markColor]);
 
   useEffect(() => { setPgnText(displayPgn()); }, [notation, displayPgn, annotations, totalTime]);
 
@@ -399,11 +454,30 @@ export default function TableroScreen() {
   }, [mode, multipv]);
 
   useEffect(() => {
-    if (autoAnalyze && Stockfish.available) {
+    if (autoAnalyze && engineOn && Stockfish.available) {
       const id = setTimeout(() => void analyze(), 350);
       return () => clearTimeout(id);
     }
-  }, [fen, autoAnalyze, analyze]);
+  }, [fen, autoAnalyze, engineOn, analyze]);
+
+  /** Botón ON/OFF del módulo: en marcha muestra OFF (pulsar para parar);
+   *  parado muestra ON (pulsar para arrancar). */
+  function toggleEngine() {
+    if (engineOn) {
+      setEngineOn(false);
+      stopRef.current = true;
+      analyzeGenRef.current++;
+      engineRef.current.stop();
+      setAnalyzing(false);
+      setNotice("Módulo parado.");
+    } else {
+      setEngineOn(true);
+      stopRef.current = false;
+      setAutoAnalyze(true);
+      setNotice("Módulo en marcha.");
+      void analyze();
+    }
+  }
 
   function onSquare(name: string) {
     if (markMode === "casillas") {
@@ -477,6 +551,7 @@ export default function TableroScreen() {
       return;
     }
     stopRef.current = false;
+    setEngineOn(true);
     analyzeGenRef.current++; // el análisis infinito anterior ya no manda
     setAnalyzing(true);
     setGameReport(["Analizando partida jugada a jugada…"]);
@@ -667,19 +742,9 @@ export default function TableroScreen() {
             <Chip label={showBestArrow ? "Flecha mejor jugada ✓" : "Flecha mejor jugada"} active={showBestArrow} onPress={() => setShowBestArrow((v) => !v)} />
           </View>
           <View className="flex-row gap-item">
-            <ActionButton label={analyzing ? "Pensando…" : "Analizar posición"} primary onPress={() => void analyze()} />
+            <ActionButton label={analyzing ? "Pensando…" : "Analizar posición"} primary onPress={() => { setEngineOn(true); stopRef.current = false; void analyze(); }} />
             <ActionButton label="Analizar partida" onPress={() => void analyzeGame()} />
-            <ActionButton
-              label="Parar módulo"
-              onPress={() => {
-                stopRef.current = true;
-                analyzeGenRef.current++;
-                engineRef.current.stop();
-                setAutoAnalyze(false);
-                setAnalyzing(false);
-                setNotice("Módulo parado.");
-              }}
-            />
+            <ActionButton label={engineOn ? "OFF" : "ON"} onPress={toggleEngine} />
           </View>
           <View className="flex-row flex-wrap items-center gap-item">
             <Text className="text-[14px] font-semibold">Notación:</Text>
@@ -698,13 +763,20 @@ export default function TableroScreen() {
             {BOARD_THEMES.map((t) => (
               <Chip key={t.id} label={t.label} active={boardTheme === t.id} onPress={() => setBoardTheme(t.id)} />
             ))}
+            <Chip label="Personalizado" active={boardTheme === "personalizado"} onPress={() => setBoardTheme("personalizado")} />
           </View>
           <View className="flex-row flex-wrap items-center gap-item">
             <Text className="text-[14px] font-semibold">Color piezas:</Text>
             {PIECE_COLORS.map((pc) => (
               <Chip key={pc.id} label={pc.label} active={pieceColors === pc.id} onPress={() => setPieceColors(pc.id)} />
             ))}
+            <Chip label="Personalizado" active={pieceColors === "personalizado"} onPress={() => setPieceColors("personalizado")} />
           </View>
+          <Text className="text-[14px] font-semibold">Paleta de colores</Text>
+          <ColorPicker label="Piezas blancas" value={customWhite} onChange={(hex) => { setCustomWhite(hex); setPieceColors("personalizado"); }} />
+          <ColorPicker label="Piezas negras" value={customBlack} onChange={(hex) => { setCustomBlack(hex); setPieceColors("personalizado"); }} />
+          <ColorPicker label="Casillas claras" value={customLight} onChange={(hex) => { setCustomLight(hex); setBoardTheme("personalizado"); }} />
+          <ColorPicker label="Casillas oscuras" value={customDark} onChange={(hex) => { setCustomDark(hex); setBoardTheme("personalizado"); }} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <Text className="text-[12px] text-muted-foreground">FEN: {fen}</Text>
           </ScrollView>
@@ -809,7 +881,7 @@ export default function TableroScreen() {
                       <View style={{ width: sq * 0.28, height: sq * 0.28, borderRadius: sq, backgroundColor: "rgba(20,60,20,0.35)" }} />
                     ) : null}
                     {cell ? (
-                      <SvgXml xml={tintPiece(pieceSet[`${cell.color}${cell.type.toUpperCase()}`] ?? "", cell.color, pieceColors)} width={sq * 0.92} height={sq * 0.92} />
+                      <SvgXml xml={tintPiece(pieceSet[`${cell.color}${cell.type.toUpperCase()}`] ?? "", cell.color, piecePalette.white, piecePalette.black)} width={sq * 0.92} height={sq * 0.92} />
                     ) : null}
                     {isTarget && cell ? (
                       <View style={{ position: "absolute", width: sq * 0.92, height: sq * 0.92, borderRadius: sq, borderWidth: 3, borderColor: "rgba(20,60,20,0.45)" }} />
@@ -860,6 +932,15 @@ export default function TableroScreen() {
           movesRef.current = movesRef.current.slice(0, -1);
           gotoPly(movesRef.current.length);
         })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={engineOn ? "Parar módulo (OFF)" : "Arrancar módulo (ON)"}
+          onPress={toggleEngine}
+          className="min-h-[36px] items-center justify-center rounded-control px-item active:opacity-80"
+          style={{ backgroundColor: engineOn ? "#b3261e" : "#1a7f37", minWidth: 52 }}
+        >
+          <Text className="text-[14px] font-bold" style={{ color: "#ffffff" }}>{engineOn ? "OFF" : "ON"}</Text>
+        </Pressable>
       </View>
       {ply < history.length ? (
         <Text className="mt-item text-center text-[13px] text-muted-foreground">
