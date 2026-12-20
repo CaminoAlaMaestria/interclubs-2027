@@ -234,7 +234,7 @@ function fmtTimeInput(v: string): string | undefined {
 export default function TableroScreen() {
   const c = useThemeColors();
   const { width } = useWindowDimensions();
-  const boardSize = Math.min(width - 40, 520);
+  const boardSize = Math.min(width - 76, 520); // deja sitio a la barra vertical
   const sq = boardSize / 8;
 
   const gameRef = useRef(new Chess());
@@ -277,6 +277,7 @@ export default function TableroScreen() {
   const [saved, setSaved] = useState<SavedGame[]>([]);
   const [pgnText, setPgnText] = useState("");
   const [notice, setNotice] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const totalTimeRef = useRef("");
   totalTimeRef.current = totalTime;
@@ -593,16 +594,187 @@ export default function TableroScreen() {
   const rows = Array.from({ length: 8 }, (_, r) => (flipped ? r : 7 - r));
   const cols = Array.from({ length: 8 }, (_, f) => (flipped ? 7 - f : f));
 
+  const navBtn = (label: string, onPress: () => void) => (
+    <Pressable
+      key={label}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="min-h-[36px] items-center justify-center rounded-control px-item active:opacity-80"
+      style={{ backgroundColor: c.secondary, minWidth: 44 }}
+    >
+      <Text className="text-[14px] font-semibold" style={{ color: c.secondaryForeground }}>{label}</Text>
+    </Pressable>
+  );
+
   return (
     <PushedScreen>
       <StockfishHost />
-      <Text className="text-[15px] leading-[21px] text-muted-foreground">
-        Mueve tocando una pieza y su casilla destino. {engineStatus}
-      </Text>
+      {/* Botón ☰ arriba: todo lo demás vive en este desplegable */}
+      <View className="flex-row items-center justify-between">
+        <Text className="flex-1 text-[13px] text-muted-foreground">{engineStatus}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          onPress={() => setMenuOpen((v) => !v)}
+          className="min-h-[40px] min-w-[48px] items-center justify-center rounded-control active:opacity-80"
+          style={{ backgroundColor: menuOpen ? c.primary : c.secondary }}
+        >
+          <Text className="text-[20px] font-bold" style={{ color: menuOpen ? c.primaryForeground : c.secondaryForeground }}>☰</Text>
+        </Pressable>
+      </View>
       {notice ? <Text className="mt-item text-[15px] font-semibold">{notice}</Text> : null}
 
-      {/* Tablero */}
-      <View className="mt-inset items-center">
+      {menuOpen ? (
+        <View className="mt-item gap-item rounded-card bg-card p-inset">
+          <View className="flex-row gap-item">
+            <ActionButton label="Nueva partida" onPress={() => { newGame(); setMenuOpen(false); }} />
+            <ActionButton label={markMode === "flechas" ? "Flechas ✓" : "Flechas"} onPress={() => setMarkMode(markMode === "flechas" ? "mover" : "flechas")} />
+            <ActionButton label={markMode === "casillas" ? "Pintar ✓" : "Pintar casillas"} onPress={() => setMarkMode(markMode === "casillas" ? "mover" : "casillas")} />
+          </View>
+          {markMode !== "mover" ? (
+            <>
+              <View className="flex-row flex-wrap items-center gap-item">
+                <Text className="text-[14px] font-semibold">Color de marca:</Text>
+                {MARK_COLORS.map((m) => (
+                  <Chip key={m.id} label={m.label} active={markColor === m.id} onPress={() => setMarkColor(m.id)} />
+                ))}
+              </View>
+              <Text className="text-[14px] text-muted-foreground">
+                {markMode === "flechas"
+                  ? "Toca origen y destino para dibujar la flecha en la jugada que estás viendo; repetirla la borra. Queda en el PGN como [%cal]."
+                  : "Toca casillas para pintarlas en la jugada que estás viendo; repetirlas las borra. Quedan en el PGN como [%csl]."}
+              </Text>
+            </>
+          ) : null}
+          {curAnn && (curAnn.arrows.length > 0 || curAnn.squares.length > 0) ? (
+            <View className="flex-row">
+              <ActionButton label="Borrar marcas de esta jugada" onPress={() => setAnnotations((prev) => ({ ...prev, [ply]: { ...prev[ply], arrows: [], squares: [] } }))} />
+            </View>
+          ) : null}
+          <Text className="text-[14px] font-semibold">Análisis Stockfish</Text>
+          <View className="flex-row flex-wrap gap-item">
+            <Chip label="Centipeones" active={mode === "centipeones"} onPress={() => setMode("centipeones")} />
+            <Chip label="Táctico" active={mode === "tactico"} onPress={() => setMode("tactico")} />
+            <Chip label="Posicional" active={mode === "posicional"} onPress={() => setMode("posicional")} />
+          </View>
+          <View className="flex-row flex-wrap items-center gap-item">
+            <Text className="text-[14px] font-semibold">Variantes:</Text>
+            {[1, 2, 3].map((n) => (
+              <Chip key={n} label={String(n)} active={multipv === n} onPress={() => setMultipv(n)} />
+            ))}
+            <Chip label={autoAnalyze ? "Automático ✓" : "Automático"} active={autoAnalyze} onPress={() => setAutoAnalyze((v) => !v)} />
+            <Chip label={showBestArrow ? "Flecha mejor jugada ✓" : "Flecha mejor jugada"} active={showBestArrow} onPress={() => setShowBestArrow((v) => !v)} />
+          </View>
+          <View className="flex-row gap-item">
+            <ActionButton label={analyzing ? "Pensando…" : "Analizar posición"} primary onPress={() => void analyze()} />
+            <ActionButton label="Analizar partida" onPress={() => void analyzeGame()} />
+            <ActionButton
+              label="Parar módulo"
+              onPress={() => {
+                stopRef.current = true;
+                analyzeGenRef.current++;
+                engineRef.current.stop();
+                setAutoAnalyze(false);
+                setAnalyzing(false);
+                setNotice("Módulo parado.");
+              }}
+            />
+          </View>
+          <View className="flex-row flex-wrap items-center gap-item">
+            <Text className="text-[14px] font-semibold">Notación:</Text>
+            {NOTATIONS.map((n) => (
+              <Chip key={n.id} label={n.label} active={notation === n.id} onPress={() => setNotation(n.id)} />
+            ))}
+          </View>
+          <View className="flex-row flex-wrap items-center gap-item">
+            <Text className="text-[14px] font-semibold">Piezas:</Text>
+            {PIECE_STYLES.map((s) => (
+              <Chip key={s.id} label={s.label} active={pieceStyle === s.id} onPress={() => setPieceStyle(s.id)} />
+            ))}
+          </View>
+          <View className="flex-row flex-wrap items-center gap-item">
+            <Text className="text-[14px] font-semibold">Tablero:</Text>
+            {BOARD_THEMES.map((t) => (
+              <Chip key={t.id} label={t.label} active={boardTheme === t.id} onPress={() => setBoardTheme(t.id)} />
+            ))}
+          </View>
+          <View className="flex-row flex-wrap items-center gap-item">
+            <Text className="text-[14px] font-semibold">Color piezas:</Text>
+            {PIECE_COLORS.map((pc) => (
+              <Chip key={pc.id} label={pc.label} active={pieceColors === pc.id} onPress={() => setPieceColors(pc.id)} />
+            ))}
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <Text className="text-[12px] text-muted-foreground">FEN: {fen}</Text>
+          </ScrollView>
+          <Source>
+            Motor Stockfish (GPL-3.0) en WebAssembly: analiza en tu dispositivo, sin enviar la partida a ningún servidor. Se comprueba si hay versión nueva y se
+            actualiza solo; sin conexión usa la última guardada. Reglas con chess.js (BSD). Piezas cburnett (Colin M.L. Burnett, GFDL/BSD/GPL), Mérida (Armando Hernandez Marroquin, GFDL), Alpha y Pirouetti, vía lichess.
+          </Source>
+        </View>
+      ) : null}
+
+      {/* Variantes del módulo, encima del tablero */}
+      <View className="mt-item gap-item rounded-card bg-card p-inset">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-[15px] font-bold">{evalText(lines[0], game.turn())}</Text>
+          <Text className="text-[13px] text-muted-foreground">{game.turn() === "w" ? "Mueven blancas" : "Mueven negras"}</Text>
+        </View>
+        {lines.length === 0 ? (
+          <Text className="text-[15px] text-muted-foreground">{"Sin análisis todavía: abre el menú ☰ y pulsa «Analizar posición»."}</Text>
+        ) : (
+          lines.map((line) => (
+            <View key={line.multipv} className="gap-inline">
+              <Text className="text-[16px] font-bold">
+                {line.multipv}. {evalText(line, game.turn())}
+                <Text className="text-[13px] font-normal text-muted-foreground"> · profundidad {line.depth}</Text>
+              </Text>
+              <Text className="text-[15px] leading-[21px]">{pvToSan(fen, line.pv).split(" ").map((san) => convertSan(san, notation)).join(" ")}</Text>
+            </View>
+          ))
+        )}
+        {mode === "tactico" && lines[0] ? (
+          <Text className="text-[15px] leading-[21px]">
+            Idea táctica: {pvToSan(fen, lines[0].pv).split(" ").slice(0, 3).map((san) => convertSan(san, notation)).join(" ")}
+            {pvToSan(fen, lines[0].pv).includes("+") ? " — hay jaques en la línea principal." : ""}
+            {pvToSan(fen, lines[0].pv).includes("x") ? " — la línea pasa por capturas." : ""}
+            {lines[0].mate !== undefined ? " — ¡hay mate forzado!" : ""}
+          </Text>
+        ) : null}
+        {mode === "posicional"
+          ? positionalNotes(game).map((note) => (
+              <Text key={note} className="text-[15px] leading-[21px]">· {note}</Text>
+            ))
+          : null}
+      </View>
+
+      {gameReport.length > 0 ? (
+        <>
+          <SectionTitle>Informe de la partida</SectionTitle>
+          <View className="gap-inline rounded-card bg-card p-inset">
+            {gameReport.map((row, i) => (
+              <Text key={i} className="text-[14px] leading-[20px]">{row}</Text>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {/* Tablero con barra de evaluación vertical al lado */}
+      <View className="mt-item flex-row items-start justify-center gap-item">
+        <View
+          accessibilityLabel={`Evaluación ${evalText(lines[0], game.turn())}`}
+          style={{
+            width: 18,
+            height: boardSize,
+            borderRadius: 9,
+            overflow: "hidden",
+            backgroundColor: "#222222",
+            justifyContent: flipped ? "flex-start" : "flex-end",
+          }}
+        >
+          <View style={{ width: "100%", height: `${whiteShare}%`, backgroundColor: "#f5f5f5" }} />
+        </View>
         <View style={{ width: boardSize, height: boardSize, borderRadius: 10, overflow: "hidden" }}>
           {rows.map((rank) => (
             <View key={rank} className="flex-row">
@@ -628,43 +800,25 @@ export default function TableroScreen() {
                     }}
                   >
                     {file === cols[0] ? (
-                      <Text style={{ position: "absolute", top: 2, left: 3, fontSize: 10, fontWeight: "700", color: isLight ? theme.dark : theme.light }}>
-                        {rank + 1}
-                      </Text>
+                      <Text style={{ position: "absolute", top: 2, left: 3, fontSize: 10, fontWeight: "700", color: isLight ? theme.dark : theme.light }}>{rank + 1}</Text>
                     ) : null}
                     {rank === rows[7] ? (
-                      <Text style={{ position: "absolute", bottom: 1, right: 3, fontSize: 10, fontWeight: "700", color: isLight ? theme.dark : theme.light }}>
-                        {FILES[file]}
-                      </Text>
+                      <Text style={{ position: "absolute", bottom: 1, right: 3, fontSize: 10, fontWeight: "700", color: isLight ? theme.dark : theme.light }}>{FILES[file]}</Text>
                     ) : null}
                     {isTarget && !cell ? (
                       <View style={{ width: sq * 0.28, height: sq * 0.28, borderRadius: sq, backgroundColor: "rgba(20,60,20,0.35)" }} />
                     ) : null}
                     {cell ? (
-                      <SvgXml
-                        xml={tintPiece(pieceSet[`${cell.color}${cell.type.toUpperCase()}`] ?? "", cell.color, pieceColors)}
-                        width={sq * 0.92}
-                        height={sq * 0.92}
-                      />
+                      <SvgXml xml={tintPiece(pieceSet[`${cell.color}${cell.type.toUpperCase()}`] ?? "", cell.color, pieceColors)} width={sq * 0.92} height={sq * 0.92} />
                     ) : null}
                     {isTarget && cell ? (
-                      <View
-                        style={{
-                          position: "absolute",
-                          width: sq * 0.92,
-                          height: sq * 0.92,
-                          borderRadius: sq,
-                          borderWidth: 3,
-                          borderColor: "rgba(20,60,20,0.45)",
-                        }}
-                      />
+                      <View style={{ position: "absolute", width: sq * 0.92, height: sq * 0.92, borderRadius: sq, borderWidth: 3, borderColor: "rgba(20,60,20,0.45)" }} />
                     ) : null}
                   </Pressable>
                 );
               })}
             </View>
           ))}
-          {/* Flechas */}
           <View pointerEvents="none" style={{ position: "absolute", inset: 0 }}>
             <Svg width={boardSize} height={boardSize}>
               <Defs>
@@ -686,214 +840,62 @@ export default function TableroScreen() {
                 const len = Math.hypot(dx, dy) || 1;
                 const shrink = sq * 0.32;
                 return (
-                  <Line
-                    key={i}
-                    x1={fx}
-                    y1={fy}
-                    x2={tx - (dx / len) * shrink}
-                    y2={ty - (dy / len) * shrink}
-                    stroke={a.hex}
-                    strokeWidth={sq * 0.14}
-                    strokeLinecap="round"
-                    opacity={0.75}
-                    markerEnd={`url(#ah-${a.hex.slice(1)})`}
-                  />
+                  <Line key={i} x1={fx} y1={fy} x2={tx - (dx / len) * shrink} y2={ty - (dy / len) * shrink} stroke={a.hex} strokeWidth={sq * 0.14} strokeLinecap="round" opacity={0.75} markerEnd={`url(#ah-${a.hex.slice(1)})`} />
                 );
               })}
             </Svg>
           </View>
         </View>
-
-        {/* Barra de evaluación */}
-        <View className="mt-item w-full flex-row items-center gap-item" style={{ maxWidth: boardSize }}>
-          <Text className="text-[14px] font-bold">{evalText(lines[0], game.turn())}</Text>
-          <View className="h-[14px] flex-1 flex-row overflow-hidden rounded-full" style={{ backgroundColor: "#222222" }}>
-            <View style={{ width: `${whiteShare}%`, backgroundColor: "#f5f5f5" }} />
-          </View>
-          <Text className="text-[13px] text-muted-foreground">{game.turn() === "w" ? "Mueven blancas" : "Mueven negras"}</Text>
-        </View>
       </View>
 
-      <View className="mt-inset flex-row gap-item">
-        <ActionButton label="Nueva" onPress={newGame} />
-        <ActionButton
-          label="Deshacer"
-          onPress={() => {
-            movesRef.current = movesRef.current.slice(0, -1);
-            gotoPly(movesRef.current.length);
-          }}
-        />
-        <ActionButton label="Girar" onPress={() => setFlipped((f) => !f)} />
-        <ActionButton label={markMode === "flechas" ? "Flechas ✓" : "Flechas"} onPress={() => setMarkMode(markMode === "flechas" ? "mover" : "flechas")} />
-        <ActionButton label={markMode === "casillas" ? "Pintar ✓" : "Pintar casillas"} onPress={() => setMarkMode(markMode === "casillas" ? "mover" : "casillas")} />
-      </View>
-      {markMode !== "mover" ? (
-        <>
-          <View className="mt-item flex-row flex-wrap items-center gap-item">
-            <Text className="text-[14px] font-semibold">Color de marca:</Text>
-            {MARK_COLORS.map((m) => (
-              <Chip key={m.id} label={m.label} active={markColor === m.id} onPress={() => setMarkColor(m.id)} />
-            ))}
-          </View>
-          <Text className="mt-item text-[14px] text-muted-foreground">
-            {markMode === "flechas"
-              ? "Toca origen y destino para dibujar la flecha en la jugada que estás viendo; repetirla la borra. Queda en el PGN como [%cal]."
-              : "Toca casillas para pintarlas en la jugada que estás viendo; repetirlas las borra. Quedan en el PGN como [%csl]."}
-          </Text>
-        </>
-      ) : null}
-      {curAnn && (curAnn.arrows.length > 0 || curAnn.squares.length > 0) ? (
-        <View className="mt-item flex-row">
-          <ActionButton label="Borrar marcas de esta jugada" onPress={() => setAnnotations((prev) => ({ ...prev, [ply]: { ...prev[ply], arrows: [], squares: [] } }))} />
-        </View>
-      ) : null}
-
-      <SectionTitle>Análisis Stockfish</SectionTitle>
-      <View className="flex-row flex-wrap gap-item">
-        <Chip label="Centipeones" active={mode === "centipeones"} onPress={() => setMode("centipeones")} />
-        <Chip label="Táctico" active={mode === "tactico"} onPress={() => setMode("tactico")} />
-        <Chip label="Posicional" active={mode === "posicional"} onPress={() => setMode("posicional")} />
-      </View>
-      <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Variantes:</Text>
-        {[1, 2, 3].map((n) => (
-          <Chip key={n} label={String(n)} active={multipv === n} onPress={() => setMultipv(n)} />
-        ))}
-      </View>
-      <Text className="mt-item text-[14px] text-muted-foreground">
-        El módulo piensa sin límite en la posición hasta el siguiente movimiento o hasta pulsar «Parar módulo».
-      </Text>
-      <View className="mt-item flex-row flex-wrap gap-item">
-        <Chip label={autoAnalyze ? "Automático ✓" : "Automático"} active={autoAnalyze} onPress={() => setAutoAnalyze((v) => !v)} />
-        <Chip label={showBestArrow ? "Flecha mejor jugada ✓" : "Flecha mejor jugada"} active={showBestArrow} onPress={() => setShowBestArrow((v) => !v)} />
-      </View>
-      <View className="mt-item flex-row gap-item">
-        <ActionButton label={analyzing ? "Pensando…" : "Analizar posición"} primary onPress={() => void analyze()} />
-        <ActionButton label="Analizar partida" onPress={() => void analyzeGame()} />
-        <ActionButton
-          label="Parar módulo"
-          onPress={() => {
-            stopRef.current = true;
-            analyzeGenRef.current++;
-            engineRef.current.stop();
-            setAutoAnalyze(false);
-            setAnalyzing(false);
-            setNotice("Módulo parado.");
-          }}
-        />
-      </View>
-
-      <View className="mt-inset gap-item rounded-card bg-card p-inset">
-        {lines.length === 0 ? (
-          <Text className="text-[15px] text-muted-foreground">
-            {"Sin análisis todavía: pulsa «Analizar posición»."}
-          </Text>
-        ) : (
-          lines.map((line) => (
-            <View key={line.multipv} className="gap-inline">
-              <Text className="text-[16px] font-bold">
-                {line.multipv}. {evalText(line, game.turn())}
-                <Text className="text-[13px] font-normal text-muted-foreground"> · profundidad {line.depth}</Text>
-              </Text>
-              <Text className="text-[15px] leading-[21px]">{pvToSan(fen, line.pv).split(" ").map((san) => convertSan(san, notation)).join(" ")}</Text>
-            </View>
-          ))
-        )}
-        {mode === "tactico" && lines[0] ? (
-          <Text className="text-[15px] leading-[21px]">
-            Idea táctica: {pvToSan(fen, lines[0].pv).split(" ").slice(0, 3).map((san) => convertSan(san, notation)).join(" ")}
-            {pvToSan(fen, lines[0].pv).includes("+") ? " — hay jaques en la línea principal." : ""}
-            {pvToSan(fen, lines[0].pv).includes("x") ? " — la línea pasa por capturas." : ""}
-            {lines[0].mate !== undefined ? " — ¡hay mate forzado!" : ""}
-          </Text>
-        ) : null}
-        {mode === "posicional"
-          ? positionalNotes(game).map((note) => (
-              <Text key={note} className="text-[15px] leading-[21px]">
-                · {note}
-              </Text>
-            ))
-          : null}
-      </View>
-
-      {gameReport.length > 0 ? (
-        <>
-          <SectionTitle>Informe de la partida</SectionTitle>
-          <View className="gap-inline rounded-card bg-card p-inset">
-            {gameReport.map((row, i) => (
-              <Text key={i} className="text-[14px] leading-[20px]">
-                {row}
-              </Text>
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      <SectionTitle>Aspecto y tiempos</SectionTitle>
-      <View className="flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Notación:</Text>
-        {NOTATIONS.map((n) => (
-          <Chip key={n.id} label={n.label} active={notation === n.id} onPress={() => setNotation(n.id)} />
-        ))}
-      </View>
-      <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Piezas:</Text>
-        {PIECE_STYLES.map((s) => (
-          <Chip key={s.id} label={s.label} active={pieceStyle === s.id} onPress={() => setPieceStyle(s.id)} />
-        ))}
-      </View>
-      <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Tablero:</Text>
-        {BOARD_THEMES.map((t) => (
-          <Chip key={t.id} label={t.label} active={boardTheme === t.id} onPress={() => setBoardTheme(t.id)} />
-        ))}
-      </View>
-      <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Color piezas:</Text>
-        {PIECE_COLORS.map((pc) => (
-          <Chip key={pc.id} label={pc.label} active={pieceColors === pc.id} onPress={() => setPieceColors(pc.id)} />
-        ))}
-      </View>
-      <Text className="mt-inset text-[14px] leading-[20px] text-muted-foreground">
-        Tiempos de la partida (opcional, no es un reloj de juego): anota el tiempo total y, en cada jugada, el que le quedaba al jugador y/o lo que tardó. Queda en el PGN como [%clk] y [%emt].
-      </Text>
-      <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Tiempo total:</Text>
-        <TextInput value={totalTime} onChangeText={setTotalTime} placeholder="90+30" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo total de la partida" className="min-h-[40px] min-w-[110px] rounded-control bg-card px-item text-[14px]" style={{ color: c.foreground }} />
-      </View>
-      <View className="mt-item flex-row flex-wrap items-center gap-item">
-        <Text className="text-[14px] font-semibold">Jugada {ply} · le quedaba:</Text>
-        <TextInput value={clkInput} onChangeText={setClkInput} placeholder="1:25:30" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo restante en esta jugada" className="min-h-[40px] min-w-[100px] rounded-control bg-card px-item text-[14px]" style={{ color: c.foreground }} />
-        <Text className="text-[14px] font-semibold">tardó:</Text>
-        <TextInput value={emtInput} onChangeText={setEmtInput} placeholder="2:15" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo empleado en esta jugada" className="min-h-[40px] min-w-[90px] rounded-control bg-card px-item text-[14px]" style={{ color: c.foreground }} />
-        <Chip
-          label="Anotar tiempo"
-          onPress={() => {
-            if (ply === 0) { setNotice("Avanza a una jugada para anotar su tiempo."); return; }
-            setAnnotations((prev) => ({ ...prev, [ply]: { ...prev[ply], arrows: prev[ply]?.arrows ?? [], squares: prev[ply]?.squares ?? [], clk: fmtTimeInput(clkInput), emt: fmtTimeInput(emtInput) } }));
-            setNotice(`Tiempo anotado en la jugada ${ply}.`);
-          }}
-        />
-      </View>
-      {curAnn?.clk || curAnn?.emt ? (
-        <Text className="mt-item text-[14px] text-muted-foreground">
-          En esta jugada: {curAnn.clk ? `le quedaba ${curAnn.clk}` : ""}{curAnn.clk && curAnn.emt ? " · " : ""}{curAnn.emt ? `tardó ${curAnn.emt}` : ""}
-        </Text>
-      ) : null}
-
-      <SectionTitle>Partida y PGN</SectionTitle>
-      <View className="mb-item flex-row items-center gap-item">
-        <ActionButton label="⏮" onPress={() => gotoPly(0)} />
-        <ActionButton label="◀" onPress={() => gotoPly(ply - 1)} />
+      {/* Navegación pequeña justo debajo del tablero, con Girar y Deshacer */}
+      <View className="mt-item flex-row flex-wrap items-center justify-center gap-inline">
+        {navBtn("⏮", () => gotoPly(0))}
+        {navBtn("◀", () => gotoPly(ply - 1))}
         <Text className="text-[14px] font-semibold">{ply}/{history.length}</Text>
-        <ActionButton label="▶" onPress={() => gotoPly(ply + 1)} />
-        <ActionButton label="⏭" onPress={() => gotoPly(history.length)} />
+        {navBtn("▶", () => gotoPly(ply + 1))}
+        {navBtn("⏭", () => gotoPly(history.length))}
+        {navBtn("Girar", () => setFlipped((f) => !f))}
+        {navBtn("Deshacer", () => {
+          movesRef.current = movesRef.current.slice(0, -1);
+          gotoPly(movesRef.current.length);
+        })}
       </View>
       {ply < history.length ? (
-        <Text className="mb-item text-[13px] text-muted-foreground">
+        <Text className="mt-item text-center text-[13px] text-muted-foreground">
           Viendo una posición anterior: si mueves una pieza, la partida sigue desde ahí y se sustituye el resto.
         </Text>
       ) : null}
+
+      {/* Tiempos debajo de la navegación */}
+      <View className="mt-inset gap-item rounded-card bg-card p-inset">
+        <View className="flex-row flex-wrap items-center gap-item">
+          <Text className="text-[14px] font-semibold">Tiempo total:</Text>
+          <TextInput value={totalTime} onChangeText={setTotalTime} placeholder="90+30" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo total de la partida" className="min-h-[40px] min-w-[110px] rounded-control bg-secondary px-item text-[14px]" style={{ color: c.foreground }} />
+        </View>
+        <View className="flex-row flex-wrap items-center gap-item">
+          <Text className="text-[14px] font-semibold">Jugada {ply} · le quedaba:</Text>
+          <TextInput value={clkInput} onChangeText={setClkInput} placeholder="1:25:30" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo restante en esta jugada" className="min-h-[40px] min-w-[100px] rounded-control bg-secondary px-item text-[14px]" style={{ color: c.foreground }} />
+          <Text className="text-[14px] font-semibold">tardó:</Text>
+          <TextInput value={emtInput} onChangeText={setEmtInput} placeholder="2:15" placeholderTextColor={c.mutedForeground} accessibilityLabel="Tiempo empleado en esta jugada" className="min-h-[40px] min-w-[90px] rounded-control bg-secondary px-item text-[14px]" style={{ color: c.foreground }} />
+          <Chip
+            label="Anotar tiempo"
+            onPress={() => {
+              if (ply === 0) { setNotice("Avanza a una jugada para anotar su tiempo."); return; }
+              setAnnotations((prev) => ({ ...prev, [ply]: { ...prev[ply], arrows: prev[ply]?.arrows ?? [], squares: prev[ply]?.squares ?? [], clk: fmtTimeInput(clkInput), emt: fmtTimeInput(emtInput) } }));
+              setNotice(`Tiempo anotado en la jugada ${ply}.`);
+            }}
+          />
+        </View>
+        {curAnn?.clk || curAnn?.emt ? (
+          <Text className="text-[14px] text-muted-foreground">
+            En esta jugada: {curAnn.clk ? `le quedaba ${curAnn.clk}` : ""}{curAnn.clk && curAnn.emt ? " · " : ""}{curAnn.emt ? `tardó ${curAnn.emt}` : ""}
+          </Text>
+        ) : null}
+      </View>
+
+      {/* Jugadas y PGN, debajo de todo */}
+      <SectionTitle>Partida y PGN</SectionTitle>
       <View className="mb-item flex-row flex-wrap gap-inline">
         {history.length === 0 ? (
           <Text className="text-[15px]">Sin jugadas todavía.</Text>
@@ -975,14 +977,6 @@ export default function TableroScreen() {
           </View>
         </>
       ) : null}
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-inset">
-        <Text className="text-[12px] text-muted-foreground">FEN: {fen}</Text>
-      </ScrollView>
-      <Source>
-        Motor Stockfish (GPL-3.0) en WebAssembly: analiza en tu dispositivo, sin enviar la partida a ningún servidor. Se comprueba si hay versión nueva y se
-        actualiza solo; sin conexión usa la última guardada. Reglas con chess.js (BSD). Piezas cburnett (Colin M.L. Burnett, GFDL/BSD/GPL), Mérida (Armando Hernandez Marroquin, GFDL), Alpha y Pirouetti, vía lichess.
-      </Source>
     </PushedScreen>
   );
 }
