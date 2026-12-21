@@ -46,8 +46,10 @@ const icon = files.find((f) => /\/icon\.[a-f0-9]+\.png$/.test(f));
 if (icon) {
   const manifestPath = join(dist, "manifest.webmanifest");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  manifest.icons = [{ src: icon, sizes: "1024x1024", type: "image/png", purpose: "any" }];
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
+    manifest.icons = [{ src: icon, sizes: "1024x1024", type: "image/png", purpose: "any" }];
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  }
 }
 
 const indexPath = join(dist, "index.html");

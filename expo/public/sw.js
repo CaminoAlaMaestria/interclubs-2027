@@ -2,7 +2,7 @@
    First visit with coverage downloads the whole app (shell, code, images,
    fonts); after that it opens and works with no connection at all.
    scripts/postbuild-web.mjs fills the precache list with every built file. */
-const CACHE = "interclubs-2027-v2";
+const CACHE = "interclubs-2027-v3";
 const PRECACHE = __PRECACHE__;
 
 self.addEventListener("install", (event) => {
