@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.interclubsxativa2027.sj2z86",
+      "sha256_cert_fingerprints": [
+        "47:A7:5E:95:CA:2E:49:DF:9B:B2:5F:4E:1A:CA:31:20:68:F6:8F:F1:A8:37:9A:5A:C6:E5:52:5F:F0:EB:0A:57",
+        "BF:CB:5C:B3:53:4A:E7:A8:DF:6A:DB:29:BD:D3:65:C5:B4:04:A2:EF:7A:D6:12:B8:56:F0:E3:4D:D9:84:42:80"
+      ]
+    }
+  }
+]
