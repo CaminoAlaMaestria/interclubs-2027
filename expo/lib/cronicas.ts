@@ -1,5 +1,6 @@
-// Crónicas con moderación: cualquiera con cuenta envía, queda en espera
-// (published_at = null) y solo el autor y el moderador (rol admin) deben
+// Crónicas con moderación y envío anónimo: cualquiera envía sin cuenta
+// (solo nombre o apodo para firmar), queda en espera
+// (published_at = null) y solo el moderador (rol admin, Rafa) debe
 // verla. Al aceptarla se pone published_at y ya la ve todo el mundo.
 // El almacén es el Supabase que ya tiene el proyecto (tabla chronicles +
 // bucket privado "cronicas"); no hay credenciales de WordPress en la app:
@@ -9,7 +10,7 @@ import { supabase } from "../integrations/supabase/client";
 
 export type Cronica = {
   id: string;
-  author_id: string;
+  author_id: string | null;
   author_name: string;
   body: string;
   photo_paths: string[];
@@ -50,7 +51,7 @@ export async function listarPublicadas(): Promise<Cronica[]> {
   return (data ?? []) as Cronica[];
 }
 
-/** Pendientes visibles para quien llama: las suyas, o todas si es moderador. */
+/** Pendientes: solo debe llamarlas el moderador; las políticas lo cierran al admin. */
 export async function listarPendientes(): Promise<Cronica[]> {
   const { data, error } = await supabase
     .from("chronicles")
@@ -83,12 +84,12 @@ export function validarFoto(f: FotoParaSubir): string | null {
   return null;
 }
 
-async function subirFotos(userId: string, fotos: FotoParaSubir[]): Promise<string[]> {
+async function subirFotos(carpeta: string, fotos: FotoParaSubir[]): Promise<string[]> {
   const paths: string[] = [];
   for (let i = 0; i < fotos.length; i++) {
     const f = fotos[i]!;
     const ext = f.mimeType === "image/png" ? "png" : f.mimeType === "image/webp" ? "webp" : "jpg";
-    const path = `${userId}/${Date.now()}-${i}.${ext}`;
+    const path = `${carpeta}/${Date.now()}-${i}.${ext}`;
     const blob = await (await fetch(f.uri)).blob();
     if (blob.size > MAX_FOTO_BYTES) throw new Error("Cada foto puede pesar como máximo 5 MB.");
     const { error } = await supabase.storage
@@ -101,7 +102,6 @@ async function subirFotos(userId: string, fotos: FotoParaSubir[]): Promise<strin
 }
 
 export async function enviarCronica(args: {
-  userId: string;
   authorName: string;
   teamId: string;
   round: number;
@@ -109,17 +109,26 @@ export async function enviarCronica(args: {
   fotos: FotoParaSubir[];
 }): Promise<void> {
   const body = args.body.trim();
+  const firma = args.authorName.trim().slice(0, 60);
+  if (firma.length < 2) throw new Error("Pon tu nombre o un apodo para firmar la crónica.");
   if (body.length < 20) throw new Error("La crónica es demasiado corta.");
+  // Anti-spam básico: las crónicas de un encuentro no necesitan enlaces.
+  if ((body.match(/https?:\/\//gi) ?? []).length > 2)
+    throw new Error("La crónica lleva demasiados enlaces.");
   if (body.length > MAX_TEXTO) throw new Error(`La crónica puede tener como máximo ${MAX_TEXTO} caracteres.`);
   if (args.fotos.length > MAX_FOTOS) throw new Error(`Como máximo ${MAX_FOTOS} fotos.`);
   for (const f of args.fotos) {
     const problema = validarFoto(f);
     if (problema) throw new Error(problema);
   }
-  const photo_paths = await subirFotos(args.userId, args.fotos);
+  // Carpeta anónima de envío: sin cuenta, un identificador aleatorio por envío.
+  const carpeta = `anon/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const photo_paths = await subirFotos(carpeta, args.fotos);
   const { error } = await supabase.from("chronicles").insert({
-    author_id: args.userId,
-    author_name: args.authorName.trim().slice(0, 60) || "Sin nombre",
+    // Sin cuenta: author_id nulo (la base de datos debe permitirlo, ver
+    // docs-cronicas.md). La firma va en author_name.
+    author_id: null,
+    author_name: firma,
     team_id: args.teamId,
     round_number: args.round,
     body,

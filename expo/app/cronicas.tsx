@@ -19,7 +19,7 @@ import {
   type EquipoDb,
   type FotoParaSubir,
 } from "@/lib/cronicas";
-import { signIn, signOut, signUp, useSession } from "@/lib/supabase-auth";
+import { signIn, signOut, useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 function Boton({
@@ -116,9 +116,9 @@ export default function CronicasScreen() {
       setPublicadas(pub);
       if (!equipoId && eq.length) setEquipoId(eq[0]!.id);
       let pend: Cronica[] = [];
-      if (session?.user) {
+      if (session?.user && (await soyModerador(session.user.id))) {
+        setModerador(true);
         pend = await listarPendientes();
-        setModerador(await soyModerador(session.user.id));
       } else {
         setModerador(false);
       }
@@ -175,8 +175,9 @@ export default function CronicasScreen() {
   return (
     <PushedScreen>
       <Text className="text-[15px] leading-[21px] text-muted-foreground">
-        Cualquiera puede enviar la crónica de un encuentro con fotos. Queda en espera y solo la ve
-        el moderador; si la acepta, aparece aquí y pasa a la web del club.
+        Cualquiera puede enviar la crónica de un encuentro con fotos, sin cuenta: solo tu nombre o
+        un apodo para firmar. Queda en espera y solo la ve el moderador; si la acepta, aparece aquí
+        y pasa a la web del club.
       </Text>
       {aviso ? (
         <View className="mt-inset rounded-card bg-card p-inset">
@@ -184,99 +185,87 @@ export default function CronicasScreen() {
         </View>
       ) : null}
 
+      <SectionTitle>Enviar una crónica</SectionTitle>
+      <View className="gap-item rounded-card bg-card p-inset">
+        <Campo value={nombre} onChangeText={setNombre} placeholder="Tu nombre o apodo" autoCapitalize="words" />
+        <Text className="text-[15px] font-semibold">Equipo</Text>
+        <View className="flex-row flex-wrap gap-item">
+          {equipos.map((e) => (
+            <Pressable
+              key={e.id}
+              accessibilityRole="button"
+              accessibilityLabel={e.name}
+              onPress={() => setEquipoId(e.id)}
+              className="rounded-control px-inset py-item"
+              style={{
+                backgroundColor: equipoId === e.id ? "#1a2aa0" : "#e6e9f7",
+              }}
+            >
+              <Text style={{ color: equipoId === e.id ? "#ffffff" : "#0a1033" }} className="text-[15px] font-semibold">
+                {e.name}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Campo value={jornada} onChangeText={setJornada} placeholder="Jornada (1-11)" keyboardType="number-pad" />
+        <Campo
+          value={texto}
+          onChangeText={setTexto}
+          placeholder="Cuenta cómo fue el encuentro…"
+          multiline
+          style={{ minHeight: 140, textAlignVertical: "top" }}
+        />
+        <Boton
+          titulo={fotos.length ? `Fotos elegidas: ${fotos.length} (cambiar)` : "Añadir fotos (máx. 6)"}
+          secundario
+          deshabilitado={ocupado}
+          onPress={() => void elegirFotos()}
+        />
+        <Boton
+          titulo="Enviar a revisión"
+          deshabilitado={ocupado || !equipoId}
+          onPress={() =>
+            void accion(async () => {
+              const ronda = Number.parseInt(jornada, 10);
+              if (!equipoId || Number.isNaN(ronda) || ronda < 1 || ronda > 11)
+                throw new Error("Elige equipo y una jornada entre 1 y 11.");
+              await enviarCronica({
+                authorName: nombre,
+                teamId: equipoId,
+                round: ronda,
+                body: texto,
+                fotos,
+              });
+              setTexto("");
+              setFotos([]);
+            }, "Crónica enviada. Queda en espera hasta que el moderador la acepte.")
+          }
+        />
+      </View>
+
       {!loading && !session ? (
         <>
-          <SectionTitle>Enviar una crónica</SectionTitle>
+          <SectionTitle>Moderador</SectionTitle>
           <View className="gap-item rounded-card bg-card p-inset">
             <Text className="text-[15px] leading-[21px] text-muted-foreground">
-              Entra con tu correo para poder enviar. Si es tu primera vez, crea la cuenta con el
-              mismo correo y una clave.
+              Solo para el moderador del club: entra para ver las crónicas en espera.
             </Text>
-            <Campo value={nombre} onChangeText={setNombre} placeholder="Tu nombre" autoCapitalize="words" />
-            <Campo value={email} onChangeText={setEmail} placeholder="Correo" autoCapitalize="none" keyboardType="email-address" />
+            <Campo value={email} onChangeText={setEmail} placeholder="Correo del moderador" autoCapitalize="none" keyboardType="email-address" />
             <Campo value={clave} onChangeText={setClave} placeholder="Clave" secureTextEntry />
-            <Boton titulo="Entrar" deshabilitado={ocupado} onPress={() => void accion(() => signIn(email.trim(), clave))} />
-            <Boton
-              titulo="Crear cuenta"
-              secundario
-              deshabilitado={ocupado}
-              onPress={() =>
-                void accion(async () => {
-                  await signUp(email.trim(), clave);
-                }, "Cuenta creada. Si te pide confirmar el correo, hazlo y luego entra.")
-              }
-            />
+            <Boton titulo="Entrar como moderador" secundario deshabilitado={ocupado} onPress={() => void accion(() => signIn(email.trim(), clave))} />
           </View>
         </>
       ) : null}
 
       {session ? (
-        <>
-          <SectionTitle>Enviar una crónica</SectionTitle>
-          <View className="gap-item rounded-card bg-card p-inset">
-            <Campo value={nombre} onChangeText={setNombre} placeholder="Tu nombre" autoCapitalize="words" />
-            <Text className="text-[15px] font-semibold">Equipo</Text>
-            <View className="flex-row flex-wrap gap-item">
-              {equipos.map((e) => (
-                <Pressable
-                  key={e.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={e.name}
-                  onPress={() => setEquipoId(e.id)}
-                  className="rounded-control px-inset py-item"
-                  style={{
-                    backgroundColor: equipoId === e.id ? "#1a2aa0" : "#e6e9f7",
-                  }}
-                >
-                  <Text style={{ color: equipoId === e.id ? "#ffffff" : "#0a1033" }} className="text-[15px] font-semibold">
-                    {e.name}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Campo value={jornada} onChangeText={setJornada} placeholder="Jornada (1-11)" keyboardType="number-pad" />
-            <Campo
-              value={texto}
-              onChangeText={setTexto}
-              placeholder="Cuenta cómo fue el encuentro…"
-              multiline
-              style={{ minHeight: 140, textAlignVertical: "top" }}
-            />
-            <Boton
-              titulo={fotos.length ? `Fotos elegidas: ${fotos.length} (cambiar)` : "Añadir fotos (máx. 6)"}
-              secundario
-              deshabilitado={ocupado}
-              onPress={() => void elegirFotos()}
-            />
-            <Boton
-              titulo="Enviar a revisión"
-              deshabilitado={ocupado || !equipoId}
-              onPress={() =>
-                void accion(async () => {
-                  const ronda = Number.parseInt(jornada, 10);
-                  if (!equipoId || Number.isNaN(ronda) || ronda < 1 || ronda > 11)
-                    throw new Error("Elige equipo y una jornada entre 1 y 11.");
-                  await enviarCronica({
-                    userId: session.user.id,
-                    authorName: nombre || session.user.email || "Sin nombre",
-                    teamId: equipoId,
-                    round: ronda,
-                    body: texto,
-                    fotos,
-                  });
-                  setTexto("");
-                  setFotos([]);
-                }, "Crónica enviada. Queda en espera hasta que el moderador la acepte.")
-              }
-            />
-            <Boton titulo="Salir de mi cuenta" secundario deshabilitado={ocupado} onPress={() => void accion(() => signOut())} />
-          </View>
-        </>
+        <View className="mt-inset">
+          <Boton titulo="Salir de mi cuenta" secundario deshabilitado={ocupado} onPress={() => void accion(() => signOut())} />
+        </View>
       ) : null}
 
       {session && pendientes.length ? (
         <>
-          <SectionTitle>{moderador ? "En espera de moderación" : "Mis crónicas en espera"}</SectionTitle>
+          <SectionTitle>"En espera de moderación"</SectionTitle>
           <View className="gap-item">
             {pendientes.map((c) => (
               <View key={c.id} className="gap-item rounded-card bg-card p-inset">
