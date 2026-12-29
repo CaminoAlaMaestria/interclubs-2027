@@ -38,17 +38,19 @@ describe("calendario Interclubs 2027", () => {
 });
 
 describe("equipos del club", () => {
-  test("son los cinco de la app anterior", () => {
+  test("son los siete equipos de esta temporada, de la A a la G", () => {
     expect(teams.map((t) => t.name)).toEqual([
-      "Recreativos Saetabis",
-      "Dental Pablo Fos Xàtiva B",
-      "Nacherfix Xàtiva C",
-      "Primitiva de Xàtiva D",
-      "Promoción",
+      "Recreativos Saetabis - Primitiva Xàtiva A",
+      "Solscabell - Primitiva Xàtiva B",
+      "Nacherfix - Primitiva Xàtiva C",
+      "Primitiva Xàtiva D",
+      "Primitiva Xàtiva E",
+      "Primitiva Xàtiva F",
+      "Primitiva Xàtiva G",
     ]);
   });
 
-  test("sólo tienen categoría los que figuran en la lista provisional de la FACV, y esa categoría existe", () => {
+  test("sólo tienen categoría los que figuran en la lista de la FACV, y esa categoría existe", () => {
     const withCategory = teams.filter((t) => t.category);
     expect(withCategory.map((t) => t.category)).toEqual(["Segunda Autonómica", "Primera Provincial"]);
     for (const t of withCategory) expect(categories.some((c) => c.name === t.category)).toBe(true);

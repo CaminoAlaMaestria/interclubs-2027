@@ -104,8 +104,8 @@ export default function InterclubsScreen() {
           </View>
           <Source>
             {isPublished(GROUPS_DATE, now)
-              ? "Los rivales de cada equipo todavía no están cargados en la app. Categorías de la distribución provisional de la FACV."
-              : `Los rivales se sabrán el ${longDate(CALENDAR_DATE)}, con el calendario. Categorías de la distribución provisional de la FACV. Segunda Provincial y Promoción se inscriben de nuevo cada temporada; la lista definitiva sale el ${longDate(GROUPS_DATE)}.`}
+              ? "Los rivales de cada equipo todavía no están cargados en la app. Categorías de la distribución de la FACV actualizada el 26 de diciembre."
+              : `Los rivales se sabrán el ${longDate(CALENDAR_DATE)}, con el calendario. Categorías de la distribución de la FACV actualizada el 26 de diciembre. Segunda Provincial y Promoción se inscriben de nuevo cada temporada; la lista definitiva sale el ${longDate(GROUPS_DATE)}.`}
           </Source>
         </View>
       </ScrollView>

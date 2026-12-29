@@ -45,11 +45,11 @@ export default function GruposScreen() {
 
       <SectionTitle>En la FACV</SectionTitle>
       <Group>
-        <LinkRow title="Equipos por categoría" detail="Distribución provisional, PDF" url={links.categorias} />
+        <LinkRow title="Equipos por categoría" detail="Actualización del 26 de diciembre: renuncias y repescas" url={links.actualizacionEquipos} />
         <LinkRow title="Estructura, ascensos y descensos" detail="Anexo de las bases, PDF" url={links.estructura} />
       </Group>
       <Source>
-        Equipos de la distribución provisional de la FACV; Segunda Provincial y Promoción no están en ella. La composición definitiva de los grupos se publica el 28 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
+        Equipos de la distribución de la FACV actualizada el 26 de diciembre de 2026, con las renuncias y repescas; Segunda Provincial y Promoción no están en ella. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
       </Source>
     </PushedScreen>
   );

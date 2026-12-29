@@ -1,5 +1,5 @@
 // Everything here comes from the FACV's published information for the Interclubs 2027
-// (Circulares 34/2026 and 36/2026, and the provisional distribution of 20-11-2026). Nothing is invented:
+// (Circulares 34/2026 and 36/2026, the team update of 26-12-2026 and the force orders). Nothing is invented:
 // what the federation has not published yet is shown as pending, with the date it is due.
 
 export const SEASON = 2027;
@@ -10,6 +10,7 @@ export const links = {
   bases: "https://www.facv.org/circular-36-2025-bases-del-campeonato-interclubs-2027",
   ordenFuerzas: "https://www.facv.org/appwebfacv/public/staff/clubes/orden_fuerzas.php",
   categorias: "https://www.facv.org/wp-content/uploads/2026/11/2027-interclubs-categorias.pdf",
+  actualizacionEquipos: "https://www.facv.org/interclubs-2027-actualizacion-de-equipos-por-categoria-renuncias-y-repescas",
   estructura: "https://www.facv.org/wp-content/uploads/2020/12/2026-estructura-ascensos-descensos.pdf",
   sedesAdaptadas: "https://www.facv.org/solicitud-de-sedes-adaptadas",
   dispositivos: "https://www.facv.org/2018/2018-circular-22.pdf",
@@ -63,8 +64,14 @@ export const ORDERS_DATE = day(2027, 1, 5);
 
 export type Article = { date: string; title: string; url: string; source: "FACV" | "Ajedrez Valenciano" };
 
-/** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 18-12-2026. */
+/** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 29-12-2026. */
 export const articles: Article[] = [
+  {
+    date: "2026-12-26",
+    title: "Interclubs 2027: actualización de equipos por categoría, renuncias y repescas",
+    url: links.actualizacionEquipos,
+    source: "FACV",
+  },
   {
     date: "2026-12-18",
     title: "El Interclubs 2027 arranca el 9 de enero y prepara su gran reforma para 2028",
@@ -107,16 +114,18 @@ export const articles: Article[] = [
 export type Team = { name: string; category?: string };
 
 /**
- * The club's teams, by the names they had in the 2026 app. The category is the one in the FACV's provisional
- * distribution of 20-11-2026; Segunda Provincial and Promoción are not in that list, because clubs enter them
- * again every season, so those teams have no category until the definitive list.
+ * The club's seven teams this season, A to G. A-D carry the names in the FACV's force orders
+ * (the B is Solscabell this year); E-G have no published sponsor name or category yet, and it is
+ * still to confirm which of the seven play Promoción, so they show as pending.
  */
 export const teams: Team[] = [
-  { name: "Recreativos Saetabis", category: "Segunda Autonómica" },
-  { name: "Dental Pablo Fos Xàtiva B", category: "Primera Provincial" },
-  { name: "Nacherfix Xàtiva C" },
-  { name: "Primitiva de Xàtiva D" },
-  { name: "Promoción" },
+  { name: "Recreativos Saetabis - Primitiva Xàtiva A", category: "Segunda Autonómica" },
+  { name: "Solscabell - Primitiva Xàtiva B", category: "Primera Provincial" },
+  { name: "Nacherfix - Primitiva Xàtiva C" },
+  { name: "Primitiva Xàtiva D" },
+  { name: "Primitiva Xàtiva E" },
+  { name: "Primitiva Xàtiva F" },
+  { name: "Primitiva Xàtiva G" },
 ];
 
 export type Category = { name: string; groups: string[]; boards: string; up: string; down: string };

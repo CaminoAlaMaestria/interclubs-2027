@@ -4,10 +4,11 @@ import { categoryTeams, crestOf, initials, OWN_CREST } from "./clubs";
 
 describe("escudos de los clubes", () => {
   test("los equipos del club llevan el escudo de La Primitiva, se llamen como se llamen", () => {
-    expect(crestOf("Recreativos Saetabis")).toBe(OWN_CREST);
-    expect(crestOf("Dental Pablo Fos Xàtiva B")).toBe(OWN_CREST);
-    expect(crestOf("Nacherfix Xàtiva C")).toBe(OWN_CREST);
-    expect(crestOf("Primitiva de Xàtiva D")).toBe(OWN_CREST);
+    expect(crestOf("Recreativos Saetabis - Primitiva Xàtiva A")).toBe(OWN_CREST);
+    expect(crestOf("Solscabell - Primitiva Xàtiva B")).toBe(OWN_CREST);
+    expect(crestOf("Nacherfix - Primitiva Xàtiva C")).toBe(OWN_CREST);
+    expect(crestOf("Primitiva Xàtiva D")).toBe(OWN_CREST);
+    expect(crestOf("Primitiva Xàtiva G")).toBe(OWN_CREST);
   });
 
   test("el otro club de Xàtiva lleva su propio escudo", () => {
@@ -46,7 +47,7 @@ describe("escudos de los clubes", () => {
     expect(initials("Dama Roja C")).toBe("DR");
   });
 
-  test("categorías de la distribución provisional: 12, 24, 36 y 60 equipos", () => {
+  test("categorías de la distribución actualizada el 26-12-2026: 12, 24, 36 y 60 equipos", () => {
     expect(categoryTeams.map((c) => c.teams.length)).toEqual([12, 24, 36, 60]);
   });
 });
