@@ -227,6 +227,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["borriana", ["borriana"]],
   ["dama-guardamar", ["dama guardamar"]],
   ["fast-carlet", ["fast carlet"]],
+  // Aportado por Rafa el 2026-12-29.
+  ["fomento-gandia", ["fomento de gandia", "fomento gandia"]],
   ["olivereta", ["olivereta"]],
   ["utiel", ["utiel"]],
   ["villena", ["villena"]],

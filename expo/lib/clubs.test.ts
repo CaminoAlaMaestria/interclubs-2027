@@ -36,7 +36,6 @@ describe("escudos de los clubes", () => {
   });
 
   test("un club sin escudo no toma el de otro", () => {
-    expect(crestOf("Fomento de Gandía B")).toBeUndefined();
     expect(crestOf("Castell de Riba-roja de Túria")).toBeUndefined();
     expect(crestOf("Tabiya Alcoy")).toBe("tabiya-alcoy");
   });
@@ -51,6 +50,9 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Escola Castelló B")).toBe("escola-castello");
     expect(crestOf("Mutxamel C")).toBe("mutxamel");
     expect(crestOf("Utiel B")).toBe("utiel");
+    // Escudo aportado por Rafa el 2026-12-29.
+    expect(crestOf("Fomento de Gandía")).toBe("fomento-gandia");
+    expect(crestOf("Fomento de Gandía B")).toBe("fomento-gandia");
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {
