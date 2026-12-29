@@ -67,6 +67,9 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Ruy López")).toBe("ruy-lopez");
     // Escudo aportado por Rafa el 2026-12-29.
     expect(crestOf("Zugzwang")).toBe("zugzwang");
+    // Escudo de la foto de perfil de Instagram del club (29-12-2026).
+    expect(crestOf("Camp de Túria")).toBe("camp-de-turia");
+    expect(crestOf("Camp de Túria B")).toBe("camp-de-turia");
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {

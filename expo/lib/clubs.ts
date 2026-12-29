@@ -245,6 +245,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["ruy-lopez", ["ruy lopez"]],
   // Aportado por Rafa el 2026-12-29 (foto de perfil de Facebook del club).
   ["zugzwang", ["zugzwang"]],
+  // Foto de perfil de Instagram del club, encontrada el 29-12-2026.
+  ["camp-de-turia", ["camp de turia"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */
