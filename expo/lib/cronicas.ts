@@ -26,6 +26,9 @@ export type EquipoDb = { id: string; name: string };
 
 export const MAX_FOTOS = 6;
 export const MAX_FOTO_BYTES = 5 * 1024 * 1024;
+export const MAX_VIDEOS = 1;
+export const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+export const TIPOS_VIDEO = ["video/mp4", "video/webm", "video/quicktime"];
 export const MAX_TEXTO = 8000;
 export const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
 
@@ -124,6 +127,12 @@ export async function soyModerador(userId: string): Promise<boolean> {
 }
 
 export type FotoParaSubir = { uri: string; mimeType?: string | null; fileSize?: number | null };
+export type VideoParaSubir = FotoParaSubir;
+
+/** ¿La ruta guardada es un vídeo? Fotos y vídeos comparten photo_paths. */
+export function esVideo(path: string): boolean {
+  return /\.(mp4|webm|mov)$/i.test(path);
+}
 
 export function validarFoto(f: FotoParaSubir): string | null {
   if (f.mimeType && !TIPOS_FOTO.includes(f.mimeType))
@@ -133,18 +142,47 @@ export function validarFoto(f: FotoParaSubir): string | null {
   return null;
 }
 
-async function subirFotos(carpeta: string, fotos: FotoParaSubir[]): Promise<string[]> {
+export function validarVideo(f: VideoParaSubir): string | null {
+  if (f.mimeType && !TIPOS_VIDEO.includes(f.mimeType))
+    return "Solo se acepta un vídeo MP4, WebM o MOV.";
+  if (f.fileSize && f.fileSize > MAX_VIDEO_BYTES)
+    return "El vídeo puede pesar como máximo 20 MB. Recórtalo o baja su calidad.";
+  return null;
+}
+
+async function subirMedia(carpeta: string, fotos: FotoParaSubir[], videos: VideoParaSubir[]): Promise<string[]> {
   const paths: string[] = [];
-  for (let i = 0; i < fotos.length; i++) {
-    const f = fotos[i]!;
-    const ext = f.mimeType === "image/png" ? "png" : f.mimeType === "image/webp" ? "webp" : "jpg";
+  const todos = [
+    ...fotos.map((f) => ({ ...f, video: false })),
+    ...videos.map((f) => ({ ...f, video: true })),
+  ];
+  for (let i = 0; i < todos.length; i++) {
+    const f = todos[i]!;
+    const ext = f.video
+      ? f.mimeType === "video/webm"
+        ? "webm"
+        : f.mimeType === "video/quicktime"
+          ? "mov"
+          : "mp4"
+      : f.mimeType === "image/png"
+        ? "png"
+        : f.mimeType === "image/webp"
+          ? "webp"
+          : "jpg";
     const path = `${carpeta}/${Date.now()}-${i}.${ext}`;
     const blob = await (await fetch(f.uri)).blob();
-    if (blob.size > MAX_FOTO_BYTES) throw new Error("Cada foto puede pesar como máximo 5 MB.");
+    if (!f.video && blob.size > MAX_FOTO_BYTES) throw new Error("Cada foto puede pesar como máximo 5 MB.");
+    if (f.video && blob.size > MAX_VIDEO_BYTES)
+      throw new Error("El vídeo puede pesar como máximo 20 MB. Recórtalo o baja su calidad.");
     const { error } = await supabase.storage
       .from("cronicas")
-      .upload(path, blob, { contentType: f.mimeType ?? "image/jpeg", upsert: false });
-    if (error) throw error;
+      .upload(path, blob, { contentType: f.mimeType ?? (f.video ? "video/mp4" : "image/jpeg"), upsert: false });
+    if (error)
+      throw new Error(
+        f.video
+          ? "No se ha podido subir el vídeo. Prueba con uno más corto (máx. 20 MB) o envía la crónica sin vídeo."
+          : "No se ha podido subir una foto. Inténtalo otra vez.",
+      );
     paths.push(path);
   }
   return paths;
@@ -156,23 +194,44 @@ export async function enviarCronica(args: {
   round: number;
   body: string;
   fotos: FotoParaSubir[];
+  videos?: VideoParaSubir[];
+  /** Nombre del equipo, para encabezar la crónica del encuentro. */
+  equipo?: string;
+  rival?: string;
+  /** Resultado del encuentro, opcional: si no se pone, se sincronizará con la FACV cuando esté. */
+  resultado?: string;
 }): Promise<void> {
-  const body = args.body.trim();
+  const texto = args.body.trim();
+  const resultado = (args.resultado ?? "").trim().slice(0, 30);
+  const rival = (args.rival ?? "").trim().slice(0, 80);
+  const cabecera = [
+    args.equipo ? `Encuentro: ${args.equipo}${rival ? ` contra ${rival}` : ""}` : "",
+    resultado ? `Resultado: ${resultado}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const body = cabecera ? `${cabecera}\n\n${texto}` : texto;
   const firma = args.authorName.trim().slice(0, 60);
   if (firma.length < 2) throw new Error("Pon tu nombre o un apodo para firmar la crónica.");
-  if (body.length < 20) throw new Error("La crónica es demasiado corta.");
+  if (texto.length < 20) throw new Error("La crónica es demasiado corta.");
   // Anti-spam básico: las crónicas de un encuentro no necesitan enlaces.
   if ((body.match(/https?:\/\//gi) ?? []).length > 2)
     throw new Error("La crónica lleva demasiados enlaces.");
   if (body.length > MAX_TEXTO) throw new Error(`La crónica puede tener como máximo ${MAX_TEXTO} caracteres.`);
   if (args.fotos.length > MAX_FOTOS) throw new Error(`Como máximo ${MAX_FOTOS} fotos.`);
+  const videos = args.videos ?? [];
+  if (videos.length > MAX_VIDEOS) throw new Error("Como máximo un vídeo corto por crónica.");
+  for (const v of videos) {
+    const problema = validarVideo(v);
+    if (problema) throw new Error(problema);
+  }
   for (const f of args.fotos) {
     const problema = validarFoto(f);
     if (problema) throw new Error(problema);
   }
   // Carpeta anónima de envío: sin cuenta, un identificador aleatorio por envío.
   const carpeta = `anon/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  const photo_paths = await subirFotos(carpeta, args.fotos);
+  const photo_paths = await subirMedia(carpeta, args.fotos, videos);
   const { error } = await supabase.from("chronicles").insert({
     // Sin cuenta: author_id nulo (la base de datos debe permitirlo, ver
     // docs-cronicas.md). La firma va en author_name.

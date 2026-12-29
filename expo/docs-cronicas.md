@@ -68,3 +68,19 @@ Lo que ya quedó aplicado el 2026-12-29:
 El código es el mismo para web y Android: la pantalla entrará en la
 próxima compilación y subida a Play Store. La web se actualiza al
 desplegar desde GitHub.
+
+## Desde el encuentro, con resultado y vídeo (2026-12-29)
+- Pulsar un encuentro en «Próxima jornada» abre Más → Crónicas con
+  equipo y jornada ya rellenados (rival cuando conste). El formulario
+  pide también el resultado, opcional: si no se pone, se sincronizará
+  con la FACV cuando esté publicado. Encuentro, rival y resultado van
+  encabezando el texto, en espera con la crónica para moderación de
+  Rafa antes de verse.
+- Vídeo: un vídeo corto por crónica, MP4/WebM/MOV, máx. 20 MB, subido
+  a la misma carpeta anónima `anon/...` y guardado en `photo_paths`
+  junto a las fotos; se ve con botón «Ver vídeo» mediante URL firmada
+  igual que las fotos. Si el bucket rechaza el tipo de vídeo, la app
+  avisa y se puede enviar sin vídeo. Texto para Lovable si hiciera
+  falta: «En el bucket cronicas permite subir también vídeos MP4, WebM
+  y MOV de hasta 20 MB a la carpeta anon/, sin lectura ni listado
+  anónimo; el resto igual».

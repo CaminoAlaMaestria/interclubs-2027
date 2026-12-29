@@ -1,4 +1,5 @@
 import * as ImagePicker from "expo-image-picker";
+import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, TextInput, View } from "react-native";
 
@@ -6,6 +7,8 @@ import { PushedScreen, SectionTitle } from "@/components/blocks";
 import { Text } from "@/components/ui/Text";
 import {
   MAX_FOTOS,
+  MAX_VIDEOS,
+  esVideo,
   aceptarCronica,
   crearCuentaModerador,
   enviarCronica,
@@ -21,6 +24,7 @@ import {
   type Cronica,
   type EquipoDb,
   type FotoParaSubir,
+  type VideoParaSubir,
 } from "@/lib/cronicas";
 import { openLink } from "@/lib/open";
 import { signOut, useSession } from "@/lib/supabase-auth";
@@ -73,23 +77,33 @@ function Campo(props: React.ComponentProps<typeof TextInput>) {
 }
 
 function Fotos({ paths, urls }: { paths: string[]; urls: Record<string, string> }) {
-  const visibles = paths.map((p) => urls[p]).filter(Boolean) as string[];
+  const visibles = paths.filter((p) => urls[p]);
   if (!visibles.length) return null;
   return (
-    <View className="flex-row flex-wrap gap-item">
-      {visibles.map((uri) => (
-        <Image
-          key={uri}
-          source={{ uri }}
-          style={{ width: 104, height: 104, borderRadius: 10 }}
-          accessibilityLabel="Foto de la crónica"
-        />
-      ))}
+    <View className="gap-item">
+      <View className="flex-row flex-wrap gap-item">
+        {visibles
+          .filter((p) => !esVideo(p))
+          .map((p) => (
+            <Image
+              key={p}
+              source={{ uri: urls[p] }}
+              style={{ width: 104, height: 104, borderRadius: 10 }}
+              accessibilityLabel="Foto de la crónica"
+            />
+          ))}
+      </View>
+      {visibles
+        .filter((p) => esVideo(p))
+        .map((p) => (
+          <Boton key={p} titulo="Ver vídeo de la crónica" secundario onPress={() => openLink(urls[p]!)} />
+        ))}
     </View>
   );
 }
 
 export default function CronicasScreen() {
+  const params = useLocalSearchParams<{ equipo?: string; jornada?: string; rival?: string }>();
   const { session, loading } = useSession();
   const [equipos, setEquipos] = useState<EquipoDb[]>([]);
   const [publicadas, setPublicadas] = useState<Cronica[]>([]);
@@ -103,9 +117,12 @@ export default function CronicasScreen() {
   const [clave, setClave] = useState("");
   const [nombre, setNombre] = useState("");
   const [equipoId, setEquipoId] = useState<string | null>(null);
-  const [jornada, setJornada] = useState("1");
+  const [jornada, setJornada] = useState(params.jornada ?? "1");
+  const [rival, setRival] = useState(params.rival ?? "");
+  const [resultado, setResultado] = useState("");
   const [texto, setTexto] = useState("");
   const [fotos, setFotos] = useState<FotoParaSubir[]>([]);
+  const [videos, setVideos] = useState<VideoParaSubir[]>([]);
   const [ediciones, setEdiciones] = useState<Record<string, string>>({});
 
   const nombreEquipo = useCallback(
@@ -118,7 +135,16 @@ export default function CronicasScreen() {
       const [eq, pub] = await Promise.all([listarEquipos(), listarPublicadas()]);
       setEquipos(eq);
       setPublicadas(pub);
-      if (!equipoId && eq.length) setEquipoId(eq[0]!.id);
+      if (!equipoId && eq.length) {
+        const buscado = (params.equipo ?? "").toLowerCase();
+        const letra = buscado.trim().slice(-1);
+        const encontrado =
+          eq.find((e) => e.name.toLowerCase() === buscado) ??
+          eq.find((e) => buscado && e.name.toLowerCase().includes(buscado)) ??
+          eq.find((e) => buscado && buscado.includes(e.name.toLowerCase())) ??
+          eq.find((e) => letra && e.name.trim().toLowerCase().endsWith(` ${letra}`));
+        setEquipoId((encontrado ?? eq[0]!).id);
+      }
       let pend: Cronica[] = [];
       if (session?.user && (await soyModerador(session.user.id))) {
         setModerador(true);
@@ -181,10 +207,32 @@ export default function CronicasScreen() {
     }
   }
 
+  async function elegirVideo() {
+    const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permiso.granted) {
+      setAviso("Sin permiso para ver tus vídeos no se puede adjuntar.");
+      return;
+    }
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["videos"],
+      allowsMultipleSelection: false,
+      quality: 0.7,
+    });
+    if (!res.canceled) {
+      setVideos(
+        res.assets.slice(0, MAX_VIDEOS).map((a) => ({
+          uri: a.uri,
+          mimeType: a.mimeType,
+          fileSize: a.fileSize,
+        })),
+      );
+    }
+  }
+
   return (
     <PushedScreen>
       <Text className="text-[15px] leading-[21px] text-muted-foreground">
-        Cualquiera puede enviar la crónica de un encuentro con fotos, sin cuenta: solo tu nombre o
+        Cualquiera puede enviar la crónica de un encuentro con fotos y un vídeo corto, sin cuenta: solo tu nombre o
         un apodo para firmar. Queda en espera y solo la ve el moderador; si la acepta, aparece aquí
         y pasa a la web del club.
       </Text>
@@ -217,6 +265,12 @@ export default function CronicasScreen() {
           ))}
         </View>
         <Campo value={jornada} onChangeText={setJornada} placeholder="Jornada (1-11)" keyboardType="number-pad" />
+        <Campo value={rival} onChangeText={setRival} placeholder="Rival (si ya se sabe)" autoCapitalize="words" />
+        <Campo value={resultado} onChangeText={setResultado} placeholder="Resultado, ej. 5 - 3 (opcional)" />
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">
+          El resultado es opcional: si no lo pones, se sincronizará con la FACV cuando esté
+          publicado. Todo queda en espera hasta que el moderador lo acepte.
+        </Text>
         <Campo
           value={texto}
           onChangeText={setTexto}
@@ -229,6 +283,12 @@ export default function CronicasScreen() {
           secundario
           deshabilitado={ocupado}
           onPress={() => void elegirFotos()}
+        />
+        <Boton
+          titulo={videos.length ? "Vídeo elegido (cambiar)" : "Añadir un vídeo corto (máx. 20 MB)"}
+          secundario
+          deshabilitado={ocupado}
+          onPress={() => void elegirVideo()}
         />
         <Boton
           titulo="Enviar a revisión"
@@ -244,9 +304,15 @@ export default function CronicasScreen() {
                 round: ronda,
                 body: texto,
                 fotos,
+                videos,
+                equipo: nombreEquipo(equipoId),
+                rival,
+                resultado,
               });
               setTexto("");
               setFotos([]);
+              setVideos([]);
+              setResultado("");
             }, "Crónica enviada. Queda en espera hasta que el moderador la acepte.")
           }
         />

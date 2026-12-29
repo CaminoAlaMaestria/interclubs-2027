@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useIsFocused } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -98,6 +98,12 @@ export default function InterclubsScreen() {
                 own="home"
                 caption={next ? `Ronda ${next.number} · ${shortDate(next.date)} · ${START_TIME}` : "Temporada terminada"}
                 detail={`${t.category} · ${t.group}`}
+                onPress={() =>
+                  router.push({
+                    pathname: "/cronicas",
+                    params: { equipo: t.name, jornada: String(next?.number ?? rounds.length) },
+                  })
+                }
               />
             ))}
           </View>

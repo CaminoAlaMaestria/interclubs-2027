@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { crestOf, initials, OWN_CREST } from "@/lib/clubs";
@@ -53,6 +53,7 @@ export function MatchCard({
   caption,
   detail,
   own,
+  onPress,
 }: {
   home?: string;
   away?: string;
@@ -62,10 +63,13 @@ export function MatchCard({
   detail?: string;
   /** Which side is one of the club's own teams, whatever its sponsor's name. */
   own?: "home" | "away";
+  /** Al pulsar el encuentro se abre su crónica ya rellenada. */
+  onPress?: () => void;
 }) {
   const label = `${home ?? "Rival por confirmar"} contra ${away ?? "rival por confirmar"}, ${caption}${detail ? `, ${detail}` : ""}${score ? `, resultado ${score}` : ""}`;
-  return (
-    <View accessible accessibilityLabel={label} className="gap-item rounded-card bg-card p-inset">
+  const contenido = (
+    <>
+
       <Text className="text-center text-[13px] font-semibold leading-[18px] text-muted-foreground">{caption}</Text>
       <View className="flex-row items-start gap-item">
         <Side team={home} pending="Rival por confirmar" own={own === "home"} />
@@ -77,7 +81,28 @@ export function MatchCard({
         <Side team={away} pending="Rival por confirmar" own={own === "away"} />
       </View>
       {detail ? <Text className="text-center text-[13px] leading-[18px] text-muted-foreground">{detail}</Text> : null}
-    </View>
+      {onPress ? (
+        <Text className="text-center text-[14px] font-semibold text-accent">
+          Pulsa para enviar la crónica de este encuentro
+        </Text>
+      ) : null}
+    </>
+  );
+  if (!onPress)
+    return (
+      <View accessible accessibilityLabel={label} className="gap-item rounded-card bg-card p-inset">
+        {contenido}
+      </View>
+    );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}. Enviar la crónica de este encuentro`}
+      onPress={onPress}
+      className="gap-item rounded-card bg-card p-inset"
+    >
+      {contenido}
+    </Pressable>
   );
 }
 
