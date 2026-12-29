@@ -16,6 +16,7 @@ const sections: Item[] = [
   { href: "/calendario", title: "Calendario", sf: "calendar", android: "calendar_today" },
   { href: "/fechas-clave", title: "Fechas clave", sf: "clock", android: "schedule" },
   { href: "/diario", title: "Diario de la competición", sf: "doc.text", android: "description" },
+  { href: "/cronicas", title: "Crónicas", sf: "pencil.and.list.clipboard", android: "edit_note" },
   { href: "/arbitro", title: "Árbitro interclubs", sf: "flag", android: "flag" },
   { href: "/rivales", title: "Estudiar rivales", sf: "scope", android: "my_location" },
   { href: "/tablero", title: "Tablero de análisis", sf: "checkerboard.rectangle", android: "grid_view" },
