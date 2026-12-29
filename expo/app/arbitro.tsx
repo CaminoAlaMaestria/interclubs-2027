@@ -1,10 +1,15 @@
 import { Group, LinkRow, PushedScreen, RuleRow, SectionTitle, Source } from "@/components/blocks";
-import { links, matchRules, phoneRules, resultRules } from "@/lib/interclubs";
+import { links, mainArbiter, matchRules, phoneRules, resultRules } from "@/lib/interclubs";
 
 export default function ArbitroScreen() {
   return (
     <PushedScreen>
-      <SectionTitle first>El encuentro</SectionTitle>
+      <SectionTitle first>Árbitro principal 2027</SectionTitle>
+      <Group>
+        <RuleRow title={mainArbiter.name ?? "Por confirmar"} body={mainArbiter.note} />
+      </Group>
+
+      <SectionTitle>El encuentro</SectionTitle>
       <Group>
         {matchRules.map((r) => (
           <RuleRow key={r.title} title={r.title} body={r.body} />

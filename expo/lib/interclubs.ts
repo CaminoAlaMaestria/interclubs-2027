@@ -199,6 +199,16 @@ export const tiebreaks4 = [
 
 export type Rule = { title: string; body: string };
 
+/**
+ * Árbitro principal del Interclubs 2027: a 29-12-2026 la FACV aún no ha publicado
+ * la designación (ni en la página del Interclubs 2027, ni en las Circulares
+ * 33, 34 y 36/2026, ni en la página de arbitraje). No se pone el de 2026.
+ */
+export const mainArbiter: { name: string | null; note: string } = {
+  name: null,
+  note: "Pendiente de confirmar: la FACV aún no ha publicado quién es el árbitro principal de 2027. En cuanto lo designe, saldrá aquí.",
+};
+
 /** Circular 36/2026, the points an arbiter or captain needs on match day. */
 export const matchRules: Rule[] = [
   { title: "Hora de inicio", body: "17:00 en todas las categorías." },
