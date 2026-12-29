@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicCronicasFotosPublicadasRouteImport } from './routes/api/public/cronicas-fotos-publicadas'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
@@ -17,6 +18,12 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronicasFotosPublicadasRoute =
+  ApiPublicCronicasFotosPublicadasRouteImport.update({
+    id: '/api/public/cronicas-fotos-publicadas',
+    path: '/api/public/cronicas-fotos-publicadas',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -25,27 +32,36 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/cronicas-fotos-publicadas': typeof ApiPublicCronicasFotosPublicadasRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/cronicas-fotos-publicadas': typeof ApiPublicCronicasFotosPublicadasRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/cronicas-fotos-publicadas': typeof ApiPublicCronicasFotosPublicadasRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/version'
+  fullPaths:
+    '/' | '/api/public/cronicas-fotos-publicadas' | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/version'
-  id: '__root__' | '/' | '/api/public/version'
+  to: '/' | '/api/public/cronicas-fotos-publicadas' | '/api/public/version'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/cronicas-fotos-publicadas'
+    | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicCronicasFotosPublicadasRoute: typeof ApiPublicCronicasFotosPublicadasRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -56,6 +72,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cronicas-fotos-publicadas': {
+      id: '/api/public/cronicas-fotos-publicadas'
+      path: '/api/public/cronicas-fotos-publicadas'
+      fullPath: '/api/public/cronicas-fotos-publicadas'
+      preLoaderRoute: typeof ApiPublicCronicasFotosPublicadasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -70,6 +93,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicCronicasFotosPublicadasRoute: ApiPublicCronicasFotosPublicadasRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
