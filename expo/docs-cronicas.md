@@ -25,11 +25,31 @@
   rechazar borra crónica y fotos. Si hubiera abuso, tocaría añadir
   límite por IP/tiempo en servidor o captcha.
 
-## Pendiente en la base de datos (Lovable / Supabase)
-La pantalla ya está construida (web y nativa comparten código), pero hay
-que cerrar esto en Lovable Cloud antes de anunciar la función, porque
-hoy `author_id` es obligatorio con clave ajena a `profiles` y las
-políticas dejan ver las crónicas sin publicar también al rol `player`:
+## Base de datos (Lovable / Supabase)
+El envío anónimo ya lo aplicó Lovable el 2026-12-29. Queda un punto:
+las fotos de crónicas publicadas no se ven para el público, porque la
+pantalla pedía las URLs firmadas desde el móvil y eso solo le funciona
+al admin. La app ya llama a la función Edge `cronicas-fotos-publicadas`
+(`urlsFotosPublicadas` en `lib/cronicas.ts`); falta crearla en Lovable
+con el texto de abajo. No abrir el bucket: las fotos sin publicar
+siguen privadas y la función solo firma fotos de crónicas publicadas.
+
+Texto listo para pegar en Lovable:
+
+> Crea una función Edge llamada cronicas-fotos-publicadas para las
+> fotos de las crónicas publicadas. Recibe por POST un JSON
+> { "paths": [...] } con rutas del bucket privado cronicas, sin exigir
+> sesión (la puede llamar cualquiera, también anónimo, con CORS abierto
+> para la web). En servidor, con la clave de servicio que ya tienes en
+> secretos (nunca en la app), comprueba en la tabla chronicles que cada
+> ruta está en photo_paths de una crónica con published_at no nulo; las
+> rutas que no cumplan se descartan sin firmar. Para las que cumplan,
+> genera URLs firmadas de 1 hora y responde { "urls": { ruta: url } }.
+> Máximo 300 rutas por llamada. No cambies las políticas del bucket ni
+> de chronicles: el bucket sigue privado y las fotos sin publicar solo
+> las ve el admin. No toques el resto de la app.
+
+Lo que ya quedó aplicado el 2026-12-29:
 
 1. `chronicles.author_id` debe admitir nulo (envío anónimo sin cuenta).
 2. Políticas de `chronicles`: lectura pública solo si
@@ -44,20 +64,6 @@ políticas dejan ver las crónicas sin publicar también al rol `player`:
 4. Datos: sembrar `teams` con los 7 equipos (A–G) si está vacía y dar
    el rol `admin` a la cuenta de Rafa en `user_roles`. Sin ese rol no
    verá la lista de moderación; sin equipos no se podrá enviar.
-
-Texto listo para pegar en Lovable:
-
-> Cambia las crónicas a envío anónimo sin cuenta: en chronicles haz
-> author_id nullable. Insertar puede hacerlo cualquiera, también
-> anónimo, siempre con published_at nulo y author_id nulo, firma en
-> author_name y texto de 20 a 8000 caracteres. Lectura: publicadas las
-> ve todo el mundo; sin publicar solo un admin (quita al rol player y
-> a anónimos de las crónicas y fotos sin publicar). Actualizar y
-> borrar solo admin. En el bucket cronicas, subida anónima solo a la
-> carpeta anon/ de envío, sin lectura ni listado; lee solo el admin y
-> las fotos publicadas van con URLs firmadas. Siembra la tabla teams
-> con los 7 equipos A-G del club si está vacía y da rol admin a mi
-> cuenta. No toques el resto de la app.
 
 ## Play Console (Seguridad de los datos)
 - Creación de cuentas: **no** («Mi aplicación no permite que los

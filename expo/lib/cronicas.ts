@@ -166,7 +166,7 @@ export async function rechazarCronica(c: Cronica): Promise<void> {
   if (c.photo_paths.length) await supabase.storage.from("cronicas").remove(c.photo_paths);
 }
 
-/** URLs temporales de las fotos. El bucket sigue privado. */
+/** URLs temporales de las fotos en espera. Solo funcionan para el moderador. */
 export async function urlsFotos(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
   const { data, error } = await supabase.storage.from("cronicas").createSignedUrls(paths, 3600);
@@ -174,4 +174,28 @@ export async function urlsFotos(paths: string[]): Promise<Record<string, string>
   const out: Record<string, string> = {};
   for (const item of data) if (item.path && item.signedUrl) out[item.path] = item.signedUrl;
   return out;
+}
+
+/**
+ * URLs temporales de las fotos de crónicas PUBLICADAS, para todo el mundo.
+ * Las firma en servidor la función Edge "cronicas-fotos-publicadas"
+ * (ver docs-cronicas.md): comprueba que cada foto pertenece a una crónica
+ * publicada antes de firmarla. El bucket sigue privado y ninguna clave
+ * de servidor va en la app. Si la función aún no está desplegada, se
+ * intenta la firma directa (solo funcionará para el moderador).
+ */
+export async function urlsFotosPublicadas(paths: string[]): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  try {
+    const { data, error } = await supabase.functions.invoke("cronicas-fotos-publicadas", {
+      body: { paths },
+    });
+    if (!error && data && typeof data === "object") {
+      const urls = (data as { urls?: Record<string, string> }).urls;
+      if (urls && Object.keys(urls).length) return urls;
+    }
+  } catch {
+    // Función aún no desplegada: cae a la firma directa de abajo.
+  }
+  return urlsFotos(paths);
 }

@@ -15,6 +15,7 @@ import {
   rechazarCronica,
   soyModerador,
   urlsFotos,
+  urlsFotosPublicadas,
   type Cronica,
   type EquipoDb,
   type FotoParaSubir,
@@ -124,8 +125,13 @@ export default function CronicasScreen() {
         setModerador(false);
       }
       setPendientes(pend);
-      const paths = [...pub, ...pend].flatMap((c) => c.photo_paths);
-      setUrls(await urlsFotos(paths));
+      // Publicadas: URLs firmadas en servidor para todo el mundo.
+      // En espera: firma directa, solo le funciona al moderador.
+      const [urlsPub, urlsPend] = await Promise.all([
+        urlsFotosPublicadas(pub.flatMap((c) => c.photo_paths)),
+        urlsFotos(pend.flatMap((c) => c.photo_paths)),
+      ]);
+      setUrls({ ...urlsPub, ...urlsPend });
     } catch {
       setAviso("No se han podido cargar las crónicas. Revisa tu conexión e inténtalo otra vez.");
     }
