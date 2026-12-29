@@ -243,6 +243,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["benifaio", ["benifaio"]],
   ["l-olleria", ["l olleria", "olleria"]],
   ["ruy-lopez", ["ruy lopez"]],
+  // Aportado por Rafa el 2026-12-29 (foto de perfil de Facebook del club).
+  ["zugzwang", ["zugzwang"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */

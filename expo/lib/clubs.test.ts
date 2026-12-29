@@ -65,6 +65,8 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Benifaió")).toBe("benifaio");
     expect(crestOf("L'Olleria")).toBe("l-olleria");
     expect(crestOf("Ruy López")).toBe("ruy-lopez");
+    // Escudo aportado por Rafa el 2026-12-29.
+    expect(crestOf("Zugzwang")).toBe("zugzwang");
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {
