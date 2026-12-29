@@ -254,6 +254,9 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["la-canal", ["la canal"]],
   // Recortado del cartel FACV del Torneo AFADIVAC que pasó Rafa el 2026-12-29.
   ["ayora", ["ayora"]],
+  // Club Enroc Castelló de Rugat: no se encontró escudo del club; Rafa pidió el 2026-12-29
+  // usar el escudo del pueblo, Castelló de Rugat, con la descripción «Club Enroc Castelló de Rugat».
+  ["enroc", ["enroc"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */

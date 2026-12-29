@@ -38,7 +38,7 @@ describe("escudos de los clubes", () => {
 
   test("un club sin escudo no toma el de otro", () => {
     expect(crestOf("Rafa Bayarri de Alboraya")).toBeUndefined();
-    expect(crestOf("Enroc Castelló de Rugat A")).toBeUndefined();
+    expect(crestOf("Enroc Castelló de Rugat A")).toBe("enroc");
     // Capablanca Cullera no es Capablanca Torrevieja: cada uno lleva el suyo.
     expect(crestOf("Capablanca Cullera A")).toBe("capablanca-cullera");
     expect(crestOf("Capablanca Torrevieja B")).toBe("capablanca-torrevieja");
