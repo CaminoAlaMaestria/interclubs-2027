@@ -19,6 +19,7 @@ import {
   type EquipoDb,
   type FotoParaSubir,
 } from "@/lib/cronicas";
+import { openLink } from "@/lib/open";
 import { signIn, signOut, useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
@@ -326,6 +327,19 @@ export default function CronicasScreen() {
               <Text className="text-[13px] text-muted-foreground">Por {c.author_name}</Text>
               <Text className="text-[15px] leading-[21px]">{c.body}</Text>
               <Fotos paths={c.photo_paths} urls={urls} />
+              <Boton
+                titulo="Denunciar"
+                secundario
+                onPress={() => {
+                  const asunto = encodeURIComponent(
+                    `Denuncia de crónica en Interclubs Xàtiva 2027 (${nombreEquipo(c.team_id)}, jornada ${c.round_number})`,
+                  );
+                  const cuerpo = encodeURIComponent(
+                    `Quiero denunciar esta crónica publicada en Interclubs Xàtiva 2027.\n\nEquipo: ${nombreEquipo(c.team_id)}\nJornada: ${c.round_number}\nAutor: ${c.author_name}\nReferencia: ${c.id}\n\nMotivo de la denuncia:\n`,
+                  );
+                  openLink(`mailto:shadow.codes.estudio@gmail.com?subject=${asunto}&body=${cuerpo}`);
+                }}
+              />
             </View>
           ))}
         </View>
