@@ -64,6 +64,54 @@ export async function listarPendientes(): Promise<Cronica[]> {
   return (data ?? []) as Cronica[];
 }
 
+function errorAuthEnEspanol(error: { message?: string }): Error {
+  const m = (error.message ?? "").toLowerCase();
+  if (m.includes("invalid login credentials"))
+    return new Error(
+      "Correo o clave incorrectos. Si aún no tienes cuenta de moderador, pulsa «Crear cuenta de moderador».",
+    );
+  if (m.includes("already registered") || m.includes("already exists"))
+    return new Error("Ese correo ya tiene cuenta. Entra con «Entrar como moderador».");
+  if (m.includes("password"))
+    return new Error("La clave no vale: pon una de al menos 6 caracteres.");
+  if (m.includes("email") && (m.includes("invalid") || m.includes("valid")))
+    return new Error("Ese correo no parece válido. Revísalo.");
+  if (m.includes("email not confirmed"))
+    return new Error("Falta confirmar el correo: revisa tu bandeja de entrada y pulsa el enlace.");
+  if (m.includes("rate limit") || m.includes("too many"))
+    return new Error("Demasiados intentos seguidos. Espera un poco y prueba otra vez.");
+  return new Error("No se ha podido. Revisa el correo y la clave e inténtalo otra vez.");
+}
+
+function validarCorreoClave(email: string, clave: string) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    throw new Error("Escribe un correo válido.");
+  if (clave.length < 6) throw new Error("Pon una clave de al menos 6 caracteres.");
+}
+
+/** Entrar como moderador, con el error en español. */
+export async function entrarModerador(email: string, clave: string): Promise<void> {
+  validarCorreoClave(email, clave);
+  const { error } = await supabase.auth.signInWithPassword({ email, password: clave });
+  if (error) throw errorAuthEnEspanol(error);
+}
+
+/**
+ * Crear la cuenta de moderador (primera vez). Devuelve el aviso en español:
+ * con sesión ya abierta, o pidiendo confirmar el correo si el servidor lo exige.
+ * Crear la cuenta no da el rol admin: eso se asigna aparte.
+ */
+export async function crearCuentaModerador(email: string, clave: string): Promise<string> {
+  validarCorreoClave(email, clave);
+  const { data, error } = await supabase.auth.signUp({ email, password: clave });
+  if (error) throw errorAuthEnEspanol(error);
+  if (data.user && (data.user.identities?.length ?? 0) === 0)
+    return "Ese correo ya tenía cuenta. Entra con «Entrar como moderador».";
+  if (!data.session)
+    return "Cuenta creada. Revisa tu correo y pulsa el enlace de confirmación; después entra como moderador.";
+  return "Cuenta de moderador creada y sesión abierta. Falta que te den el rol de moderador para ver las crónicas en espera.";
+}
+
 export async function soyModerador(userId: string): Promise<boolean> {
   const { data, error } = await supabase
     .from("user_roles")

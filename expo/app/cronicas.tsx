@@ -7,7 +7,9 @@ import { Text } from "@/components/ui/Text";
 import {
   MAX_FOTOS,
   aceptarCronica,
+  crearCuentaModerador,
   enviarCronica,
+  entrarModerador,
   guardarTexto,
   listarEquipos,
   listarPendientes,
@@ -21,7 +23,7 @@ import {
   type FotoParaSubir,
 } from "@/lib/cronicas";
 import { openLink } from "@/lib/open";
-import { signIn, signOut, useSession } from "@/lib/supabase-auth";
+import { signOut, useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 function Boton({
@@ -255,17 +257,36 @@ export default function CronicasScreen() {
           <SectionTitle>Moderador</SectionTitle>
           <View className="gap-item rounded-card bg-card p-inset">
             <Text className="text-[15px] leading-[21px] text-muted-foreground">
-              Solo para el moderador del club: entra para ver las crónicas en espera.
+              Solo para el moderador del club. Si es la primera vez, crea tu cuenta; después entra
+              para ver las crónicas en espera.
             </Text>
             <Campo value={email} onChangeText={setEmail} placeholder="Correo del moderador" autoCapitalize="none" keyboardType="email-address" />
-            <Campo value={clave} onChangeText={setClave} placeholder="Clave" secureTextEntry />
-            <Boton titulo="Entrar como moderador" secundario deshabilitado={ocupado} onPress={() => void accion(() => signIn(email.trim(), clave))} />
+            <Campo value={clave} onChangeText={setClave} placeholder="Clave (mín. 6 caracteres)" secureTextEntry />
+            <Boton
+              titulo="Crear cuenta de moderador"
+              deshabilitado={ocupado}
+              onPress={() =>
+                void accion(async () => {
+                  const avisoCreada = await crearCuentaModerador(email.trim(), clave);
+                  setAviso(avisoCreada);
+                })
+              }
+            />
+            <Boton titulo="Entrar como moderador" secundario deshabilitado={ocupado} onPress={() => void accion(() => entrarModerador(email.trim(), clave))} />
           </View>
         </>
       ) : null}
 
       {session ? (
-        <View className="mt-inset">
+        <View className="mt-inset gap-item">
+          {!moderador ? (
+            <View className="rounded-card bg-card p-inset">
+              <Text className="text-[15px] leading-[21px]">
+                Sesión abierta con {session.user.email}. Todavía no tienes el rol de moderador:
+                cuando te lo den, aquí verás las crónicas en espera.
+              </Text>
+            </View>
+          ) : null}
           <Boton titulo="Salir de mi cuenta" secundario deshabilitado={ocupado} onPress={() => void accion(() => signOut())} />
         </View>
       ) : null}
