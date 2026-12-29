@@ -1,4 +1,5 @@
-// Teams per category from the FACV's distribution updated 26-12-2026 (renuncias y repescas applied),
+// Teams per category from the FACV's distribution updated 26-12-2026 (renuncias y repescas applied)
+// for the four categories it covers; the definitive groups of 29-12-2026 are in interclubs.ts,
 // and which club each team belongs to, so a team can be shown with its club's crest.
 
 export type CategoryTeams = { category: string; teams: string[] };
@@ -203,7 +204,7 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["alonis", ["alonis"]],
   ["enric-valor", ["enric valor"]],
   ["ateneo-elx", ["ateneo elx"]],
-  ["capablanca-torrevieja", ["capablanca"]],
+  ["capablanca-torrevieja", ["capablanca torrevieja"]],
   ["carcaixent", ["carcaixent"]],
   ["edapa", ["edapa"]],
   ["meliana", ["meliana"]],

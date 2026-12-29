@@ -46,17 +46,41 @@ describe("equipos del club", () => {
       "Primitiva Xàtiva D",
       "Primitiva Xàtiva E",
       "Primitiva Xàtiva F",
-      "Primitiva Xàtiva G",
+      "Lacolada Crespins - Primitiva Xàtiva G",
     ]);
   });
 
-  test("A, B y C tienen categoría segura, y esa categoría existe", () => {
-    const withCategory = teams.filter((t) => t.category);
-    expect(withCategory.map((t) => t.category)).toEqual([
+  test("categorías y grupos definitivos de la FACV del 29-12-2026", () => {
+    expect(teams.map((t) => t.category)).toEqual([
       "Segunda Autonómica",
       "Primera Provincial",
       "Segunda Provincial",
+      "Segunda Provincial",
+      "Promoción",
+      "Promoción",
+      "Promoción",
     ]);
-    for (const t of withCategory) expect(categories.some((c) => c.name === t.category)).toBe(true);
+    expect(teams.map((t) => t.group)).toEqual([
+      "Segunda Autonómica Centro",
+      "Primera Provincial Val. Sur",
+      "Segunda Provincial 8T Valencia Sur 2",
+      "Segunda Provincial 4T Valencia Sur",
+      "Promoción Valencia Sur",
+      "Promoción Valencia Sur",
+      "Promoción Valencia Sur",
+    ]);
+    for (const t of teams) expect(categories.some((c) => c.name === t.category)).toBe(true);
+  });
+
+  test("rivales de cada grupo: 11, 11, 8, 8 y 9 en Promoción", () => {
+    expect(teams.map((t) => t.rivals.length)).toEqual([11, 11, 8, 8, 9, 9, 9]);
+    expect(teams[0]!.rivals).toContain("Fomento de Gandía A");
+    expect(teams[1]!.rivals).toContain("Enroc Castelló de Rugat A");
+    expect(teams[2]!.rivals).toContain("Capablanca Cullera A");
+    expect(teams[3]!.rivals).toContain("La Canal A");
+    // E, F y G comparten grupo y juegan entre ellos.
+    expect(teams[4]!.rivals).toContain("Lacolada Crespins - Primitiva Xàtiva G");
+    expect(teams[6]!.rivals).toContain("Primitiva Xàtiva E");
+    for (const t of teams) expect(t.rivals).not.toContain(t.name);
   });
 });

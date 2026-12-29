@@ -9,6 +9,7 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Nacherfix - Primitiva Xàtiva C")).toBe(OWN_CREST);
     expect(crestOf("Primitiva Xàtiva D")).toBe(OWN_CREST);
     expect(crestOf("Primitiva Xàtiva G")).toBe(OWN_CREST);
+    expect(crestOf("Lacolada Crespins - Primitiva Xàtiva G")).toBe(OWN_CREST);
   });
 
   test("el otro club de Xàtiva lleva su propio escudo", () => {
@@ -37,6 +38,12 @@ describe("escudos de los clubes", () => {
 
   test("un club sin escudo no toma el de otro", () => {
     expect(crestOf("Rafa Bayarri de Alboraya")).toBeUndefined();
+    expect(crestOf("Enroc Castelló de Rugat A")).toBeUndefined();
+    // Capablanca Cullera no es Capablanca Torrevieja: no toma su escudo.
+    expect(crestOf("Capablanca Cullera A")).toBeUndefined();
+    expect(crestOf("Capablanca Torrevieja B")).toBe("capablanca-torrevieja");
+    expect(crestOf("La Canal A")).toBeUndefined();
+    expect(crestOf("Ayora A")).toBeUndefined();
     expect(crestOf("Tabiya Alcoy")).toBe("tabiya-alcoy");
   });
 

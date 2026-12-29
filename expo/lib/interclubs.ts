@@ -11,6 +11,7 @@ export const links = {
   ordenFuerzas: "https://www.facv.org/appwebfacv/public/staff/clubes/orden_fuerzas.php",
   categorias: "https://www.facv.org/wp-content/uploads/2026/11/2027-interclubs-categorias.pdf",
   actualizacionEquipos: "https://www.facv.org/interclubs-2027-actualizacion-de-equipos-por-categoria-renuncias-y-repescas",
+  grupos: "https://www.facv.org/appwebfacv/public/staff/interclubs/grupos_web.php?id=2015",
   estructura: "https://www.facv.org/wp-content/uploads/2020/12/2026-estructura-ascensos-descensos.pdf",
   sedesAdaptadas: "https://www.facv.org/solicitud-de-sedes-adaptadas",
   dispositivos: "https://www.facv.org/2018/2018-circular-22.pdf",
@@ -67,6 +68,12 @@ export type Article = { date: string; title: string; url: string; source: "FACV"
 /** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 29-12-2026. */
 export const articles: Article[] = [
   {
+    date: "2026-12-29",
+    title: "Interclubs 2027: grupos definitivos (313 equipos, 33 grupos)",
+    url: links.grupos,
+    source: "FACV",
+  },
+  {
     date: "2026-12-26",
     title: "Interclubs 2027: actualización de equipos por categoría, renuncias y repescas",
     url: links.actualizacionEquipos,
@@ -111,25 +118,129 @@ export const articles: Article[] = [
   },
 ];
 
-export type Team = { name: string; category?: string };
+export type Team = { name: string; category: string; group: string; rivals: string[] };
 
 /**
- * The club's seven teams this season, A to G. A-D carry the names in the FACV's force orders
- * (the B is Solscabell this year). Categories: A in Segunda Autonómica and B in Primera
- * Provincial, as in the FACV's distribution of 26-12-2026; C in Segunda Provincial, confirmed
- * by Rafa on 29-12-2026 (Segunda Provincial is not in that distribution). D-G have no published
- * category yet, and it is still to confirm which of the seven play Promoción, so they show as
- * pending. The FACV had not published the group composition or each team's rivals by
- * 29-12-2026, although groups were due on 28-12 and the calendar is due on 4-01-2027.
+ * The club's seven teams this season, A to G, with the FACV's definitive groups
+ * published 29-12-2026 (313 teams, 107 clubs, 33 groups, 7 categories). E, F and G
+ * all play Promoción in the same group, so they also play each other; G carries the
+ * Lacolada Crespins name. Rivals are the other teams in each group.
  */
 export const teams: Team[] = [
-  { name: "Recreativos Saetabis - Primitiva Xàtiva A", category: "Segunda Autonómica" },
-  { name: "Solscabell - Primitiva Xàtiva B", category: "Primera Provincial" },
-  { name: "Nacherfix - Primitiva Xàtiva C", category: "Segunda Provincial" },
-  { name: "Primitiva Xàtiva D" },
-  { name: "Primitiva Xàtiva E" },
-  { name: "Primitiva Xàtiva F" },
-  { name: "Primitiva Xàtiva G" },
+  {
+    name: "Recreativos Saetabis - Primitiva Xàtiva A",
+    category: "Segunda Autonómica",
+    group: "Segunda Autonómica Centro",
+    rivals: [
+      "Albal A",
+      "Alberic A",
+      "Basilio C",
+      "Beniganim A",
+      "Benimodo A",
+      "Burjassot 80 Aniversario B",
+      "Enguerino Bañó Orbezo A",
+      "Fomento de Gandía A",
+      "Motilla Alzira A",
+      "Ribera Baixa - Agricultura B",
+      "Xeraco Inplasva B",
+    ],
+  },
+  {
+    name: "Solscabell - Primitiva Xàtiva B",
+    category: "Primera Provincial",
+    group: "Primera Provincial Val. Sur",
+    rivals: [
+      "Alfil Castellonense A",
+      "Algemesí A",
+      "Els Voltors A",
+      "Enroc Castelló de Rugat A",
+      "Fomento de Gandía B",
+      "L Olleria A",
+      "Manuel \"Eduardo Pérez\" A",
+      "Motilla Alzira B",
+      "Ribera Baixa - Agricultura C",
+      "Sueca B",
+      "Xeraco C",
+    ],
+  },
+  {
+    name: "Nacherfix - Primitiva Xàtiva C",
+    category: "Segunda Provincial",
+    group: "Segunda Provincial 8T Valencia Sur 2",
+    rivals: [
+      "Beniganim B",
+      "Capablanca Cullera A",
+      "Chesschool Carcaixent C",
+      "Enguerino Veterinaria El Caroig B",
+      "Escacs Xàtiva: la Ruta Dels Borja B",
+      "Fomento de Gandía C",
+      "Manuel \"Eduardo Pérez\" B",
+      "Xeraco D",
+    ],
+  },
+  {
+    name: "Primitiva Xàtiva D",
+    category: "Segunda Provincial",
+    group: "Segunda Provincial 4T Valencia Sur",
+    rivals: [
+      "Algemesí B",
+      "Ayora A",
+      "Benetússer B",
+      "Els Voltors B",
+      "La Canal A",
+      "Massanassa D",
+      "Motilla Alzira C",
+      "Oliva B",
+    ],
+  },
+  {
+    name: "Primitiva Xàtiva E",
+    category: "Promoción",
+    group: "Promoción Valencia Sur",
+    rivals: [
+      "Alfil Castellonense B",
+      "Beniganim C",
+      "Chesschool Carcaixent D",
+      "Chesschool Carcaixent E",
+      "La Canal Promoción B",
+      "Motilla Alzira D",
+      "Oliva C",
+      "Primitiva Xàtiva F",
+      "Lacolada Crespins - Primitiva Xàtiva G",
+    ],
+  },
+  {
+    name: "Primitiva Xàtiva F",
+    category: "Promoción",
+    group: "Promoción Valencia Sur",
+    rivals: [
+      "Alfil Castellonense B",
+      "Beniganim C",
+      "Chesschool Carcaixent D",
+      "Chesschool Carcaixent E",
+      "La Canal Promoción B",
+      "Motilla Alzira D",
+      "Oliva C",
+      "Primitiva Xàtiva E",
+      "Lacolada Crespins - Primitiva Xàtiva G",
+    ],
+  },
+  {
+    name: "Lacolada Crespins - Primitiva Xàtiva G",
+    category: "Promoción",
+    group: "Promoción Valencia Sur",
+    rivals: [
+      "Alfil Castellonense B",
+      "Beniganim C",
+      "Chesschool Carcaixent D",
+      "Chesschool Carcaixent E",
+      "La Canal Promoción B",
+      "Motilla Alzira D",
+      "Oliva C",
+      "Primitiva Xàtiva E",
+      "Primitiva Xàtiva F",
+    ],
+  },
 ];
 
 export type Category = { name: string; groups: string[]; boards: string; up: string; down: string };
@@ -166,14 +277,14 @@ export const categories: Category[] = [
   },
   {
     name: "Segunda Provincial",
-    groups: ["Sur 1", "Sur 2", "Centro 1", "Centro 2", "Alicante 1", "Alicante 2", "Norte", "Castellón"],
-    boards: "8 tableros, y grupos de 4 tableros",
-    up: "Se publicará al cerrarse los grupos",
-    down: "Se publicará al cerrarse los grupos",
+    groups: ["8 tableros", "4 tableros"],
+    boards: "Grupos de 8 tableros y grupos de 4 tableros. El C juega en Valencia Sur 2 (8T) y el D en Valencia Sur (4T)",
+    up: "Según las bases de la Circular 36/2026",
+    down: "Según las bases de la Circular 36/2026",
   },
   {
     name: "Promoción",
-    groups: [],
+    groups: ["Valencia Sur"],
     boards: "4 jugadores: cuatro sub-16, o tres sub-16 y un mayor de 16",
     up: "Orden de fuerza y bases propias. No cuenta para el ELO FIDE",
     down: "Sin descensos",

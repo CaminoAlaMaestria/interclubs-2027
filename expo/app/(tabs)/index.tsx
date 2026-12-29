@@ -14,7 +14,6 @@ import {
   CALENDAR_DATE,
   countdownLabel,
   daysUntil,
-  GROUPS_DATE,
   isPublished,
   longDate,
   nextRound,
@@ -98,14 +97,12 @@ export default function InterclubsScreen() {
                 home={t.name}
                 own="home"
                 caption={next ? `Ronda ${next.number} · ${shortDate(next.date)} · ${START_TIME}` : "Temporada terminada"}
-                detail={t.category ?? "Categoría por confirmar"}
+                detail={`${t.category} · ${t.group}`}
               />
             ))}
           </View>
           <Source>
-            {isPublished(GROUPS_DATE, now)
-              ? "La FACV aún no ha publicado la composición de los grupos, prevista para el 28 de diciembre; los rivales se sabrán con el calendario. Categorías del A y el B de la distribución de la FACV del 26 de diciembre; la del C, confirmada por el club. D-G, por confirmar."
-              : `Los rivales se sabrán el ${longDate(CALENDAR_DATE)}, con el calendario. Categorías de la distribución de la FACV actualizada el 26 de diciembre. Segunda Provincial y Promoción se inscriben de nuevo cada temporada; la lista definitiva sale el ${longDate(GROUPS_DATE)}.`}
+            {`Grupos definitivos de la FACV publicados el 29 de diciembre de 2026. E, F y G juegan Promoción en el mismo grupo, Valencia Sur; el G lleva el nombre de Lacolada Crespins. El calendario de cada ronda sale el ${longDate(CALENDAR_DATE)}.`}
           </Source>
         </View>
       </ScrollView>

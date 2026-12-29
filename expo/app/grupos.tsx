@@ -32,6 +32,19 @@ export default function GruposScreen() {
         </View>
       ))}
 
+      <SectionTitle>Nuestros grupos</SectionTitle>
+      {teams.map((t) => (
+        <View key={t.name}>
+          <SectionTitle>{`${t.category} · ${t.group}`}</SectionTitle>
+          <Group inset={space.inset + 36 + space.item}>
+            <TeamRow team={t.name} own />
+            {t.rivals.map((rival) => (
+              <TeamRow key={rival} team={rival} own={ownTeams.has(rival)} />
+            ))}
+          </Group>
+        </View>
+      ))}
+
       {categoryTeams.map((cat) => (
         <View key={cat.category}>
           <SectionTitle>{`Equipos de ${cat.category}`}</SectionTitle>
@@ -45,11 +58,12 @@ export default function GruposScreen() {
 
       <SectionTitle>En la FACV</SectionTitle>
       <Group>
+        <LinkRow title="Grupos definitivos" detail="FACV, 29 de diciembre: 313 equipos en 33 grupos" url={links.grupos} />
         <LinkRow title="Equipos por categoría" detail="Actualización del 26 de diciembre: renuncias y repescas" url={links.actualizacionEquipos} />
         <LinkRow title="Estructura, ascensos y descensos" detail="Anexo de las bases, PDF" url={links.estructura} />
       </Group>
       <Source>
-        Equipos de la distribución de la FACV actualizada el 26 de diciembre de 2026, con las renuncias y repescas; Segunda Provincial y Promoción no están en ella. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
+        Nuestros grupos y rivales son los definitivos de la FACV del 29 de diciembre de 2026. Las listas por categoría de División de Honor a Primera Provincial son de la distribución actualizada el 26 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
       </Source>
     </PushedScreen>
   );
