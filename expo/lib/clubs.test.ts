@@ -42,7 +42,8 @@ describe("escudos de los clubes", () => {
     // Capablanca Cullera no es Capablanca Torrevieja: cada uno lleva el suyo.
     expect(crestOf("Capablanca Cullera A")).toBe("capablanca-cullera");
     expect(crestOf("Capablanca Torrevieja B")).toBe("capablanca-torrevieja");
-    expect(crestOf("La Canal A")).toBeUndefined();
+    expect(crestOf("La Canal A")).toBe("la-canal");
+    expect(crestOf("La Canal Promoción B")).toBe("la-canal");
     expect(crestOf("Ayora A")).toBeUndefined();
     expect(crestOf("Tabiya Alcoy")).toBe("tabiya-alcoy");
   });

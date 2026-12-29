@@ -250,6 +250,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["camp-de-turia", ["camp de turia"]],
   // Recortado del cartel del II IRT sub-1800 Cullera que pasó Rafa el 2026-12-29.
   ["capablanca-cullera", ["capablanca cullera"]],
+  // Recortado del cartel del II Circuito Escolar La Canal que pasó Rafa el 2026-12-29.
+  ["la-canal", ["la canal"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */
