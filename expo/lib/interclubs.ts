@@ -115,13 +115,17 @@ export type Team = { name: string; category?: string };
 
 /**
  * The club's seven teams this season, A to G. A-D carry the names in the FACV's force orders
- * (the B is Solscabell this year); E-G have no published sponsor name or category yet, and it is
- * still to confirm which of the seven play Promoción, so they show as pending.
+ * (the B is Solscabell this year). Categories: A in Segunda Autonómica and B in Primera
+ * Provincial, as in the FACV's distribution of 26-12-2026; C in Segunda Provincial, confirmed
+ * by Rafa on 29-12-2026 (Segunda Provincial is not in that distribution). D-G have no published
+ * category yet, and it is still to confirm which of the seven play Promoción, so they show as
+ * pending. The FACV had not published the group composition or each team's rivals by
+ * 29-12-2026, although groups were due on 28-12 and the calendar is due on 4-01-2027.
  */
 export const teams: Team[] = [
   { name: "Recreativos Saetabis - Primitiva Xàtiva A", category: "Segunda Autonómica" },
   { name: "Solscabell - Primitiva Xàtiva B", category: "Primera Provincial" },
-  { name: "Nacherfix - Primitiva Xàtiva C" },
+  { name: "Nacherfix - Primitiva Xàtiva C", category: "Segunda Provincial" },
   { name: "Primitiva Xàtiva D" },
   { name: "Primitiva Xàtiva E" },
   { name: "Primitiva Xàtiva F" },

@@ -37,8 +37,20 @@ describe("escudos de los clubes", () => {
 
   test("un club sin escudo no toma el de otro", () => {
     expect(crestOf("Fomento de Gandía B")).toBeUndefined();
-    expect(crestOf("Alcoy")).toBeUndefined();
     expect(crestOf("Castell de Riba-roja de Túria")).toBeUndefined();
+    expect(crestOf("Tabiya Alcoy")).toBe("tabiya-alcoy");
+  });
+
+  test("los escudos buscados el 29-12-2026 llegan a sus equipos y filiales", () => {
+    expect(crestOf("Andreu Paterna C")).toBe("andreu-paterna");
+    expect(crestOf("EVA Manises B")).toBe("eva-manises");
+    expect(crestOf("Vila-real B")).toBe("vila-real");
+    expect(crestOf("Alcoy")).toBe("alcoy");
+    expect(crestOf("ASSSA Enric Valor C")).toBe("enric-valor");
+    expect(crestOf("Dama Roja C")).toBe("dama-roja");
+    expect(crestOf("Escola Castelló B")).toBe("escola-castello");
+    expect(crestOf("Mutxamel C")).toBe("mutxamel");
+    expect(crestOf("Utiel B")).toBe("utiel");
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {

@@ -50,9 +50,13 @@ describe("equipos del club", () => {
     ]);
   });
 
-  test("sólo tienen categoría los que figuran en la lista de la FACV, y esa categoría existe", () => {
+  test("A, B y C tienen categoría segura, y esa categoría existe", () => {
     const withCategory = teams.filter((t) => t.category);
-    expect(withCategory.map((t) => t.category)).toEqual(["Segunda Autonómica", "Primera Provincial"]);
+    expect(withCategory.map((t) => t.category)).toEqual([
+      "Segunda Autonómica",
+      "Primera Provincial",
+      "Segunda Provincial",
+    ]);
     for (const t of withCategory) expect(categories.some((c) => c.name === t.category)).toBe(true);
   });
 });

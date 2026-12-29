@@ -14,7 +14,7 @@ export default function RivalesScreen() {
       ) : (
         <Pending
           title="Los rivales aún no se conocen"
-          body={`Los grupos se publican el ${longDate(GROUPS_DATE)}, el calendario el ${longDate(CALENDAR_DATE)} y los órdenes de fuerza el ${longDate(ORDERS_DATE)}.`}
+          body={`La composición de los grupos estaba prevista para el ${longDate(GROUPS_DATE)} y la FACV aún no la ha publicado; el calendario sale el ${longDate(CALENDAR_DATE)} y los órdenes de fuerza el ${longDate(ORDERS_DATE)}. En cuanto consten los rivales de cada equipo, saldrán aquí.`}
         />
       )}
 
