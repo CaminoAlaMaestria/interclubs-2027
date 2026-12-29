@@ -26,28 +26,20 @@
   límite por IP/tiempo en servidor o captcha.
 
 ## Base de datos (Lovable / Supabase)
-El envío anónimo ya lo aplicó Lovable el 2026-12-29. Queda un punto:
-las fotos de crónicas publicadas no se ven para el público, porque la
-pantalla pedía las URLs firmadas desde el móvil y eso solo le funciona
-al admin. La app ya llama a la función Edge `cronicas-fotos-publicadas`
-(`urlsFotosPublicadas` en `lib/cronicas.ts`); falta crearla en Lovable
-con el texto de abajo. No abrir el bucket: las fotos sin publicar
-siguen privadas y la función solo firma fotos de crónicas publicadas.
-
-Texto listo para pegar en Lovable:
-
-> Crea una función Edge llamada cronicas-fotos-publicadas para las
-> fotos de las crónicas publicadas. Recibe por POST un JSON
-> { "paths": [...] } con rutas del bucket privado cronicas, sin exigir
-> sesión (la puede llamar cualquiera, también anónimo, con CORS abierto
-> para la web). En servidor, con la clave de servicio que ya tienes en
-> secretos (nunca en la app), comprueba en la tabla chronicles que cada
-> ruta está en photo_paths de una crónica con published_at no nulo; las
-> rutas que no cumplan se descartan sin firmar. Para las que cumplan,
-> genera URLs firmadas de 1 hora y responde { "urls": { ruta: url } }.
-> Máximo 300 rutas por llamada. No cambies las políticas del bucket ni
-> de chronicles: el bucket sigue privado y las fotos sin publicar solo
-> las ve el admin. No toques el resto de la app.
+El envío anónimo ya lo aplicó Lovable el 2026-12-29. Las fotos de
+crónicas publicadas las firma en servidor la dirección pública
+`/api/public/cronicas-fotos-publicadas`, creada en Lovable ese mismo
+día (este proyecto no admite funciones Edge): POST `{ "paths": [...] }`
+sin sesión, CORS abierto, máximo 300 rutas, respuesta
+`{ "urls": { ruta: url } }` con enlaces de 1 hora, solo si la ruta
+figura en una crónica publicada. Lovable lo probó en su vista previa
+con una crónica publicada y otra sin publicar (borradas después): la
+publicada volvió firmada y la sin publicar se descartó. La app llama
+a esa dirección desde `urlsFotosPublicadas` en `lib/cronicas.ts`.
+Ojo: el proyecto de Lovable no está publicado, así que la ruta solo
+existirá en la dirección del servidor cuando se publique el proyecto
+o en la compilación que la incluya; en la web de Vercel esa dirección
+no existe (405) y se cae a la firma directa del moderador.
 
 Lo que ya quedó aplicado el 2026-12-29:
 

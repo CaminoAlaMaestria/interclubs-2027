@@ -7,6 +7,7 @@
 // el paso a ajedrezxativa.es se hace los martes desde fuera, con las
 // crónicas ya aceptadas.
 import { supabase } from "../integrations/supabase/client";
+import { api, isBackendAvailable } from "./lovable-api";
 
 export type Cronica = {
   id: string;
@@ -178,24 +179,26 @@ export async function urlsFotos(paths: string[]): Promise<Record<string, string>
 
 /**
  * URLs temporales de las fotos de crónicas PUBLICADAS, para todo el mundo.
- * Las firma en servidor la función Edge "cronicas-fotos-publicadas"
- * (ver docs-cronicas.md): comprueba que cada foto pertenece a una crónica
- * publicada antes de firmarla. El bucket sigue privado y ninguna clave
- * de servidor va en la app. Si la función aún no está desplegada, se
- * intenta la firma directa (solo funcionará para el moderador).
+ * Las firma en servidor la dirección pública del proyecto
+ * "/api/public/cronicas-fotos-publicadas" (creada en Lovable el
+ * 2026-12-29; este proyecto no admite funciones Edge): comprueba que
+ * cada foto pertenece a una crónica publicada antes de firmarla. El
+ * bucket sigue privado y ninguna clave de servidor va en la app. Si el
+ * servidor no responde, se intenta la firma directa (solo funcionará
+ * para el moderador).
  */
 export async function urlsFotosPublicadas(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
-  try {
-    const { data, error } = await supabase.functions.invoke("cronicas-fotos-publicadas", {
-      body: { paths },
-    });
-    if (!error && data && typeof data === "object") {
-      const urls = (data as { urls?: Record<string, string> }).urls;
-      if (urls && Object.keys(urls).length) return urls;
+  if (isBackendAvailable()) {
+    try {
+      const data = await api.post<{ urls?: Record<string, string> }>(
+        "/api/public/cronicas-fotos-publicadas",
+        { paths },
+      );
+      if (data?.urls && Object.keys(data.urls).length) return data.urls;
+    } catch {
+      // Servidor sin la ruta o sin conexión: cae a la firma directa.
     }
-  } catch {
-    // Función aún no desplegada: cae a la firma directa de abajo.
   }
   return urlsFotos(paths);
 }
