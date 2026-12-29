@@ -248,6 +248,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["zugzwang", ["zugzwang"]],
   // Foto de perfil de Instagram del club, encontrada el 29-12-2026.
   ["camp-de-turia", ["camp de turia"]],
+  // Recortado del cartel del II IRT sub-1800 Cullera que pasó Rafa el 2026-12-29.
+  ["capablanca-cullera", ["capablanca cullera"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */
