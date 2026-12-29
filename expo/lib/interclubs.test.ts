@@ -83,4 +83,14 @@ describe("equipos del club", () => {
     expect(teams[6]!.rivals).toContain("Primitiva Xàtiva E");
     for (const t of teams) expect(t.rivals).not.toContain(t.name);
   });
+
+  test("los nombres van originales, sin traducir (Els Voltors, no Volantes)", () => {
+    const rivals = teams.flatMap((t) => t.rivals);
+    expect(rivals).toContain("Els Voltors A");
+    expect(rivals).toContain("Els Voltors B");
+    expect(rivals).toContain("L'Olleria A");
+    expect(rivals).toContain("Ribera Baixa - L'Agricultura B");
+    expect(rivals).toContain("Escacs Xàtiva: la Ruta dels Borja B");
+    for (const name of rivals) expect(name).not.toMatch(/volantes/i);
+  });
 });

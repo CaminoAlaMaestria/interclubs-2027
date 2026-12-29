@@ -54,6 +54,12 @@ if (icon) {
 
 const indexPath = join(dist, "index.html");
 let html = readFileSync(indexPath, "utf8");
+// Team names go as the FACV writes them (Els Voltors, L'Olleria…): declare the
+// page Spanish and notranslate so the browser never auto-translates the names.
+html = html.replace(/<html[^>]*>/, '<html lang="es" translate="no" class="notranslate">');
+if (!html.includes('name="google"')) {
+  html = html.replace("</head>", '<meta name="google" content="notranslate" />\n</head>');
+}
 if (!html.includes("manifest.webmanifest")) {
   html = html.replace(
     "</head>",
