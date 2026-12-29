@@ -15,6 +15,13 @@
       "when": 1797673568258,
       "tag": "0001_chronicle_files_read_owner_or_club",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798564192071,
+      "tag": "0002_chronicles_author_or_admin_access",
+      "breakpoints": true
     }
   ]
 }
