@@ -63,6 +63,7 @@ export default function MasScreen() {
       <SectionTitle>Sobre la app</SectionTitle>
       <Group inset={16 + 22 + 12}>
         <NavRow item={{ href: "/privacidad", title: "Política de privacidad", sf: "lock", android: "lock" }} />
+        <NavRow item={{ href: "/eliminar-cuenta", title: "Eliminar mi cuenta", sf: "trash", android: "delete" }} />
       </Group>
 
       <View className="mt-pause items-center gap-item">

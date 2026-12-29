@@ -12,6 +12,10 @@ import { Linking, Platform } from "react-native";
  * browsers often block, so the tap looked like it did nothing.
  */
 export function openLink(url: string, title?: string): void {
+  if (/^mailto:/i.test(url)) {
+    Linking.openURL(url).catch(() => {});
+    return;
+  }
   if (!/^https?:\/\//i.test(url)) return;
   if (Platform.OS === "web") {
     router.push({ pathname: "/ver", params: { url, title: title ?? "" } });

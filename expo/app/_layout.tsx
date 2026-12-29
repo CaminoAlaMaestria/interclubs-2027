@@ -125,6 +125,7 @@ export default function RootLayout() {
                     <Stack.Screen name="grupos" options={pushed("Grupos")} />
                     <Stack.Screen name="mantenimiento" options={pushed("Mantenimiento")} />
                     <Stack.Screen name="privacidad" options={pushed("Política de privacidad")} />
+                    <Stack.Screen name="eliminar-cuenta" options={pushed("Eliminar mi cuenta")} />
                     <Stack.Screen name="ver" options={pushed("Página externa")} />
                   </Stack>
                 </ExpandHost>
