@@ -53,6 +53,7 @@ describe("escudos de los clubes", () => {
     // Escudo aportado por Rafa el 2026-12-29.
     expect(crestOf("Fomento de Gandía")).toBe("fomento-gandia");
     expect(crestOf("Fomento de Gandía B")).toBe("fomento-gandia");
+    expect(crestOf("Els Voltors")).toBe("els-voltors");
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {

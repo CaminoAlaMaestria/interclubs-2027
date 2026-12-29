@@ -229,6 +229,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["fast-carlet", ["fast carlet"]],
   // Aportado por Rafa el 2026-12-29.
   ["fomento-gandia", ["fomento de gandia", "fomento gandia"]],
+  // Recortado del cartel que pasó Rafa el 2026-12-29.
+  ["els-voltors", ["els voltors", "voltors"]],
   ["olivereta", ["olivereta"]],
   ["utiel", ["utiel"]],
   ["villena", ["villena"]],
