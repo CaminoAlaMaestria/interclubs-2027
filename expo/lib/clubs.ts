@@ -257,6 +257,9 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   // Club Enroc Castelló de Rugat: no se encontró escudo del club; Rafa pidió el 2026-12-29
   // usar el escudo del pueblo, Castelló de Rugat, con la descripción «Club Enroc Castelló de Rugat».
   ["enroc", ["enroc"]],
+  // Club Rafa Bayarri de Alboraya: no se encontró escudo del club; Rafa pidió el 2026-12-29
+  // usar el escudo del pueblo, Alboraya, con la descripción «Club Rafa Bayarri de Alboraya».
+  ["rafa-bayarri", ["rafa bayarri"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */
