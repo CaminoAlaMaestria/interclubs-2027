@@ -252,6 +252,8 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["capablanca-cullera", ["capablanca cullera"]],
   // Recortado del cartel del II Circuito Escolar La Canal que pasó Rafa el 2026-12-29.
   ["la-canal", ["la canal"]],
+  // Recortado del cartel FACV del Torneo AFADIVAC que pasó Rafa el 2026-12-29.
+  ["ayora", ["ayora"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */

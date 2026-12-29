@@ -44,7 +44,7 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Capablanca Torrevieja B")).toBe("capablanca-torrevieja");
     expect(crestOf("La Canal A")).toBe("la-canal");
     expect(crestOf("La Canal Promoción B")).toBe("la-canal");
-    expect(crestOf("Ayora A")).toBeUndefined();
+    expect(crestOf("Ayora A")).toBe("ayora");
     expect(crestOf("Tabiya Alcoy")).toBe("tabiya-alcoy");
   });
 
