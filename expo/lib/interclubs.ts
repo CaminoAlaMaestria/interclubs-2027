@@ -69,7 +69,7 @@ export type Article = { date: string; title: string; url: string; source: "FACV"
 export const articles: Article[] = [
   {
     date: "2026-12-29",
-    title: "Interclubs 2027: grupos definitivos (313 equipos, 33 grupos)",
+    title: "Interclubs 2027: grupos provisionales (313 equipos, 33 grupos)",
     url: links.grupos,
     source: "FACV",
   },
@@ -121,8 +121,8 @@ export const articles: Article[] = [
 export type Team = { name: string; category: string; group: string; rivals: string[] };
 
 /**
- * The club's seven teams this season, A to G, with the FACV's definitive groups
- * published 29-12-2026 (313 teams, 107 clubs, 33 groups, 7 categories). E, F and G
+ * The club's seven teams this season, A to G, with the FACV's groups published 29-12-2026
+ * (the page says «Definitivo», but Rafa notes the rivals are still provisional) (313 teams, 107 clubs, 33 groups, 7 categories). E, F and G
  * all play Promoción in the same group, so they also play each other; G carries the
  * Lacolada Crespins name. Rivals are the other teams in each group.
  */

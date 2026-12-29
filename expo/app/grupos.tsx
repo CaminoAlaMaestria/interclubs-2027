@@ -58,12 +58,12 @@ export default function GruposScreen() {
 
       <SectionTitle>En la FACV</SectionTitle>
       <Group>
-        <LinkRow title="Grupos definitivos" detail="FACV, 29 de diciembre: 313 equipos en 33 grupos" url={links.grupos} />
+        <LinkRow title="Grupos provisionales" detail="FACV, 29 de diciembre: 313 equipos en 33 grupos, pendientes de confirmación" url={links.grupos} />
         <LinkRow title="Equipos por categoría" detail="Actualización del 26 de diciembre: renuncias y repescas" url={links.actualizacionEquipos} />
         <LinkRow title="Estructura, ascensos y descensos" detail="Anexo de las bases, PDF" url={links.estructura} />
       </Group>
       <Source>
-        Nuestros grupos y rivales son los definitivos de la FACV del 29 de diciembre de 2026. Las listas por categoría de División de Honor a Primera Provincial son de la distribución actualizada el 26 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
+        Grupos provisionales, pendientes de confirmación FACV: nuestros grupos y rivales son los publicados por la FACV el 29 de diciembre de 2026, aún provisionales. Las listas por categoría de División de Honor a Primera Provincial son de la distribución actualizada el 26 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
       </Source>
     </PushedScreen>
   );

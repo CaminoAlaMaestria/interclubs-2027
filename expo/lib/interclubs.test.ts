@@ -50,7 +50,7 @@ describe("equipos del club", () => {
     ]);
   });
 
-  test("categorías y grupos definitivos de la FACV del 29-12-2026", () => {
+  test("categorías y grupos provisionales de la FACV del 29-12-2026", () => {
     expect(teams.map((t) => t.category)).toEqual([
       "Segunda Autonómica",
       "Primera Provincial",

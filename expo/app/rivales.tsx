@@ -23,7 +23,7 @@ export default function RivalesScreen() {
 
       <SectionTitle>Dónde mirar</SectionTitle>
       <Group>
-        <LinkRow title="Grupos definitivos" detail="FACV, 29 de diciembre de 2026" url={links.grupos} />
+        <LinkRow title="Grupos provisionales" detail="FACV, 29 de diciembre de 2026, pendientes de confirmación" url={links.grupos} />
         <LinkRow title="Chess Stalker" detail="Aperturas y estadísticas de un jugador de Chess.com, Lichess o FIDE" url={links.chessStalker} />
         <LinkRow title="Orden de fuerzas de cualquier club" detail="FACV" url={links.ordenFuerzas} />
         <LinkRow title="ELO y partidas de un jugador" detail="Buscador de la FIDE" url={links.fide} />
@@ -39,7 +39,7 @@ export default function RivalesScreen() {
           body={`El calendario de cada ronda sale el ${longDate(CALENDAR_DATE)} y los órdenes de fuerza definitivos el ${longDate(ORDERS_DATE)}.`}
         />
       </Group>
-      <Source>Grupos definitivos de la FACV del 29 de diciembre de 2026; Circulares 34/2026 y 36/2026.</Source>
+      <Source>Grupos provisionales, pendientes de confirmación FACV (publicados el 29 de diciembre de 2026); Circulares 34/2026 y 36/2026.</Source>
     </PushedScreen>
   );
 }

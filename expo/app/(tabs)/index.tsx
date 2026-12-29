@@ -102,7 +102,7 @@ export default function InterclubsScreen() {
             ))}
           </View>
           <Source>
-            {`Grupos definitivos de la FACV publicados el 29 de diciembre de 2026. E, F y G juegan Promoción en el mismo grupo, Valencia Sur; el G lleva el nombre de Lacolada Crespins. El calendario de cada ronda sale el ${longDate(CALENDAR_DATE)}.`}
+            {`Grupos provisionales, pendientes de confirmación FACV (publicados el 29 de diciembre de 2026). E, F y G juegan Promoción en el mismo grupo, Valencia Sur; el G lleva el nombre de Lacolada Crespins. El calendario de cada ronda sale el ${longDate(CALENDAR_DATE)}.`}
           </Source>
         </View>
       </ScrollView>
