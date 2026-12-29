@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Chronicle files
-- The `cronicas` bucket is read only by a file's uploader and by admins, and unpublished chronicles only by their author and admins: show a published chronicle's photos or audio to anyone else, signed in or not, through server-made signed URLs, never by widening the bucket's read rules. Why: unpublished files stay private.
+- Chronicles are submitted without an account (`author_id` null) and the `cronicas` bucket accepts uploads only under `anon/`; only admins read unpublished chronicles or any bucket file. Show a published chronicle's photos or audio to everyone else through server-made signed URLs, never by widening the bucket's read rules. Why: unpublished files stay private.

@@ -57,7 +57,7 @@ export type Database = {
       chronicles: {
         Row: {
           audio_path: string | null
-          author_id: string
+          author_id: string | null
           author_name: string
           body: string
           created_at: string
@@ -71,7 +71,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           audio_path?: string | null
-          author_id?: string
+          author_id?: string | null
           author_name?: string
           body?: string
           created_at?: string
@@ -84,7 +84,7 @@ export type Database = {
         }
         Update: {
           audio_path?: string | null
-          author_id?: string
+          author_id?: string | null
           author_name?: string
           body?: string
           created_at?: string
