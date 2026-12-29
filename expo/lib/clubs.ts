@@ -234,6 +234,15 @@ const CREST_WORDS: [crest: string, words: string[]][] = [
   ["olivereta", ["olivereta"]],
   ["utiel", ["utiel"]],
   ["villena", ["villena"]],
+  // Recortados el 29-12-2026 de carteles de torneos en facv.org y ajedrezvalenciano.com; ver facv-revisiones.txt.
+  ["la-vila", ["la vila"]],
+  ["alfaz-del-pi", ["alfaz del pi", "alfas del pi"]],
+  ["calp", ["calp"]],
+  ["castell-riba-roja", ["castell de riba roja", "castell riba roja"]],
+  ["castillo-marines", ["castillo de marines", "marines"]],
+  ["benifaio", ["benifaio"]],
+  ["l-olleria", ["l olleria", "olleria"]],
+  ["ruy-lopez", ["ruy lopez"]],
 ];
 
 /** Lower case, no accents, single spaces: "Xàbia B" → "xabia b". */

@@ -36,7 +36,7 @@ describe("escudos de los clubes", () => {
   });
 
   test("un club sin escudo no toma el de otro", () => {
-    expect(crestOf("Castell de Riba-roja de Túria")).toBeUndefined();
+    expect(crestOf("Rafa Bayarri de Alboraya")).toBeUndefined();
     expect(crestOf("Tabiya Alcoy")).toBe("tabiya-alcoy");
   });
 
@@ -54,6 +54,17 @@ describe("escudos de los clubes", () => {
     expect(crestOf("Fomento de Gandía")).toBe("fomento-gandia");
     expect(crestOf("Fomento de Gandía B")).toBe("fomento-gandia");
     expect(crestOf("Els Voltors")).toBe("els-voltors");
+    // Escudos recortados de carteles FACV / Ajedrez Valenciano el 29-12-2026.
+    expect(crestOf("La Vila Marcelux")).toBe("la-vila");
+    expect(crestOf("La Vila B")).toBe("la-vila");
+    expect(crestOf("Alfaz del Pi B")).toBe("alfaz-del-pi");
+    expect(crestOf("Calp")).toBe("calp");
+    expect(crestOf("Castell de Riba-roja de Túria")).toBe("castell-riba-roja");
+    expect(crestOf("Castillo de Marines")).toBe("castillo-marines");
+    expect(crestOf("Marines B")).toBe("castillo-marines");
+    expect(crestOf("Benifaió")).toBe("benifaio");
+    expect(crestOf("L'Olleria")).toBe("l-olleria");
+    expect(crestOf("Ruy López")).toBe("ruy-lopez");
   });
 
   test("sin escudo se muestran las iniciales del club, sin la letra del filial", () => {
