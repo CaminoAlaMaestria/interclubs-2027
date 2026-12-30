@@ -21,8 +21,7 @@ import {
   shortDate,
   START_TIME,
   teams,
-  weekdayDate,
-} from "@/lib/interclubs";
+  weekdayDate, groupsStatus } from "@/lib/interclubs";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { heroAmber, heroNavy, space } from "@/lib/theme";
 
@@ -108,7 +107,7 @@ export default function InterclubsScreen() {
             ))}
           </View>
           <Source>
-            {`Grupos provisionales, pendientes de confirmación FACV (publicados el 29 de diciembre de 2026). E, F y G juegan Promoción en el mismo grupo, Valencia Sur; el G lleva el nombre de Lacolada Crespins. El calendario de cada ronda sale el ${longDate(CALENDAR_DATE)}.`}
+            {`${groupsStatus()}. E, F y G juegan Promoción en el mismo grupo, Valencia Sur; el G lleva el nombre de Lacolada Crespins. El calendario de cada ronda sale el ${longDate(CALENDAR_DATE)}.`}
           </Source>
         </View>
       </ScrollView>

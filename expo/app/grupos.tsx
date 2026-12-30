@@ -5,7 +5,7 @@ import { Text } from "@/components/ui/Text";
 import { space } from "@/lib/theme";
 import { TeamRow } from "@/components/crest";
 import { categoryTeams } from "@/lib/clubs";
-import { categories, links, teams } from "@/lib/interclubs";
+import { categories, groupsDefinitive, groupsStatus, links, teams } from "@/lib/interclubs";
 
 const ownTeams = new Set(teams.map((t) => t.name));
 
@@ -58,12 +58,12 @@ export default function GruposScreen() {
 
       <SectionTitle>En la FACV</SectionTitle>
       <Group>
-        <LinkRow title="Grupos provisionales" detail="FACV, 29 de diciembre: 313 equipos en 33 grupos, pendientes de confirmación" url={links.grupos} />
+        <LinkRow title={groupsDefinitive() ? "Grupos definitivos" : "Grupos republicados"} detail="FACV, 30 de diciembre: 315 equipos, definitivos desde las 16:00" url={links.grupos} />
         <LinkRow title="Equipos por categoría" detail="Actualización del 26 de diciembre: renuncias y repescas" url={links.actualizacionEquipos} />
         <LinkRow title="Estructura, ascensos y descensos" detail="Anexo de las bases, PDF" url={links.estructura} />
       </Group>
       <Source>
-        Grupos provisionales, pendientes de confirmación FACV: nuestros grupos y rivales son los publicados por la FACV el 29 de diciembre de 2026, aún provisionales. Las listas por categoría de División de Honor a Primera Provincial son de la distribución actualizada el 26 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.
+        {`${groupsStatus()}: nuestros grupos y rivales quedan igual que el 29 de diciembre. Las listas por categoría de División de Honor a Primera Provincial son de la distribución actualizada el 26 de diciembre. Cada escudo es el de la web de su club; los que faltan se muestran con iniciales.`}
       </Source>
     </PushedScreen>
   );

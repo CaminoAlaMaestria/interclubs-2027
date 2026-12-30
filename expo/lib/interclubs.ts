@@ -20,6 +20,8 @@ export const links = {
   rankingFacv: "https://www.facv.org/ranking-facv",
   chessStalker: "https://chessstalker.com/",
   facvPrivacidad: "https://www.facv.org/privacidad",
+  reunionCapitanes: "https://www.facv.org/reunion-online-con-capitanes-y-delegados-de-equipos-del-interclubs-2027",
+  ofertaArbitraje: "https://www.facv.org/oferta-de-arbitraje-para-el-interclubs-2027",
 } as const;
 
 /** Local calendar date at noon, so a time zone never moves it to another day. */
@@ -51,6 +53,7 @@ export type KeyDate = { date: Date; label: string };
 export const keyDates: KeyDate[] = [
   { date: day(2026, 12, 26), label: "Fin de inscripción de equipos y pago de fianzas" },
   { date: day(2026, 12, 28), label: "Publicación de los grupos" },
+  { date: day(2027, 1, 2), label: "Reunión online con capitanes y delegados, 18:00" },
   { date: day(2027, 1, 4), label: "Calendario de competición. Límite para órdenes de fuerza y direcciones de sedes" },
   { date: day(2027, 1, 5), label: "Publicación de los órdenes de fuerza" },
   { date: day(2027, 1, 9), label: "Ronda 1" },
@@ -62,11 +65,39 @@ export const keyDates: KeyDate[] = [
 export const GROUPS_DATE = day(2026, 12, 28);
 export const CALENDAR_DATE = day(2027, 1, 4);
 export const ORDERS_DATE = day(2027, 1, 5);
+/** FACV republished the groups 30-12-2026 (315 teams); definitive from 16:00 Europe/Madrid. */
+export const GROUPS_DEFINITIVE_FROM = new Date("2026-12-30T16:00:00+01:00");
+export function groupsDefinitive(now: Date = new Date()): boolean {
+  return now >= GROUPS_DEFINITIVE_FROM;
+}
+export function groupsStatus(now: Date = new Date()): string {
+  return groupsDefinitive(now)
+    ? "Grupos definitivos FACV (republicados el 30 de diciembre de 2026, 315 equipos)"
+    : "Grupos republicados por la FACV el 30 de diciembre de 2026 (315 equipos), definitivos desde las 16:00";
+}
 
 export type Article = { date: string; title: string; url: string; source: "FACV" | "Ajedrez Valenciano" };
 
-/** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 29-12-2026. */
+/** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 30-12-2026. */
 export const articles: Article[] = [
+  {
+    date: "2026-12-30",
+    title: "Interclubs 2027: grupos republicados (315 equipos), definitivos desde las 16:00",
+    url: links.grupos,
+    source: "FACV",
+  },
+  {
+    date: "2026-12-30",
+    title: "Reunión online con capitanes y delegados el 2 de enero a las 18:00",
+    url: links.reunionCapitanes,
+    source: "FACV",
+  },
+  {
+    date: "2026-12-30",
+    title: "Oferta de arbitraje: 2 plazas de árbitro adjunto, candidaturas hasta el 2 de enero",
+    url: links.ofertaArbitraje,
+    source: "FACV",
+  },
   {
     date: "2026-12-29",
     title: "Interclubs 2027: grupos provisionales (313 equipos, 33 grupos)",
@@ -122,7 +153,7 @@ export type Team = { name: string; category: string; group: string; rivals: stri
 
 /**
  * The club's seven teams this season, A to G, with the FACV's groups published 29-12-2026
- * (the page says «Definitivo», but Rafa notes the rivals are still provisional) (313 teams, 107 clubs, 33 groups, 7 categories). E, F and G
+ * (republished 30-12-2026 with 315 teams, definitive from 16:00 that day; our A-G groups and rivals unchanged). E, F and G
  * all play Promoción in the same group, so they also play each other; G carries the
  * Lacolada Crespins name. Rivals are the other teams in each group.
  */
@@ -321,7 +352,7 @@ export type Rule = { title: string; body: string };
  */
 export const mainArbiter: { name: string | null; note: string } = {
   name: null,
-  note: "Pendiente de confirmar: la FACV aún no ha publicado quién es el árbitro principal de 2027. En cuanto lo designe, saldrá aquí.",
+  note: "Pendiente de confirmar: la FACV aún no ha publicado quién es el árbitro principal de 2027 (30 de diciembre). Solo ha sacado oferta de 2 plazas de árbitro adjunto, candidaturas hasta el 2 de enero a las 23:59. En cuanto lo designe, saldrá aquí.",
 };
 
 /** Circular 36/2026, the points an arbiter or captain needs on match day. */
