@@ -7,6 +7,7 @@ import { Group, Icon, SectionTitle, TabScreen } from "@/components/blocks";
 import { Toggle } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { setDarkMode } from "@/lib/appearance";
+import { openLink } from "@/lib/open";
 import { CLUB, SEASON } from "@/lib/interclubs";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 
@@ -44,6 +45,7 @@ function NavRow({ item }: { item: Item }) {
 }
 
 export default function MasScreen() {
+  const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   return (
     <TabScreen title="Más">
@@ -62,6 +64,19 @@ export default function MasScreen() {
 
       <SectionTitle>Sobre la app</SectionTitle>
       <Group inset={16 + 22 + 12}>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Catálogo de apps de Shadow Codes Estudio"
+          onPress={() => openLink("https://shadow-codes-estudio.vercel.app/", "Shadow Codes Estudio")}
+          className="min-h-[52px] flex-row items-center gap-item px-inset active:bg-secondary"
+        >
+          <Icon sf="square.grid.2x2" android="grid_view" color={c.primary} />
+          <View className="flex-1">
+            <Text className="text-[17px] leading-[22px]">Catálogo de apps</Text>
+            <Text className="text-[13px] text-muted-foreground">Shadow Codes Estudio</Text>
+          </View>
+          <Icon sf="arrow.up.right" color={c.mutedForeground} size={16} />
+        </Pressable>
         <NavRow item={{ href: "/privacidad", title: "Política de privacidad", sf: "lock", android: "lock" }} />
         <NavRow item={{ href: "/eliminar-cuenta", title: "Eliminar mi cuenta", sf: "trash", android: "delete" }} />
       </Group>
