@@ -1,5 +1,5 @@
 // Everything here comes from the FACV's published information for the Interclubs 2027
-// (Circulares 34/2026, 36/2026 and 37/2026 de Promoción, the team update of 26-12-2026 and the force orders). Nothing is invented:
+// (Circulares 34/2026, 36/2026, 37/2026 de Promoción and 1/2027 de Segunda Provincial, the team update of 26-12-2026 and the force orders). Nothing is invented:
 // what the federation has not published yet is shown as pending, with the date it is due.
 
 export const SEASON = 2027;
@@ -23,6 +23,7 @@ export const links = {
   reunionCapitanes: "https://www.facv.org/reunion-online-con-capitanes-y-delegados-de-equipos-del-interclubs-2027",
   ofertaArbitraje: "https://www.facv.org/oferta-de-arbitraje-para-el-interclubs-2027",
   basesPromocion: "https://www.facv.org/circular-37-2025-bases-del-campeonato-por-equipos-promocion-2027",
+  ascensosSegunda: "https://www.facv.org/circular-1-2027-ascensos-y-descensos-de-segunda-provincial-del-campeonato-interclubs-2027",
 } as const;
 
 /** Local calendar date at noon, so a time zone never moves it to another day. */
@@ -60,7 +61,8 @@ export const keyDates: KeyDate[] = [
   { date: day(2027, 1, 9), label: "Ronda 1" },
   { date: day(2027, 1, 30), label: "Límite de pago de licencias de deportistas" },
   { date: day(2027, 4, 3), label: "Última ronda" },
-  { date: day(2027, 4, 24), label: "Promoción de ascenso de Primera Autonómica" },
+  { date: day(2027, 4, 17), label: "Promociones de Segunda Provincial, 17:00" },
+  { date: day(2027, 4, 24), label: "Promociones de Segunda Provincial, 17:00. Promoción de ascenso de Primera Autonómica" },
 ];
 
 export const GROUPS_DATE = day(2026, 12, 28);
@@ -81,6 +83,12 @@ export type Article = { date: string; title: string; url: string; source: "FACV"
 
 /** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 01-01-2027. */
 export const articles: Article[] = [
+  {
+    date: "2027-01-01",
+    title: "Circular 1/2027: ascensos y descensos de Segunda Provincial (C y D; promociones 17 y 24 de abril)",
+    url: links.ascensosSegunda,
+    source: "FACV",
+  },
   {
     date: "2026-12-31",
     title: "Circular 37/2026: bases de Promoción 2027 (E, F y G a las 17:00, ascienden 2 en Valencia Sur)",
@@ -316,9 +324,9 @@ export const categories: Category[] = [
   {
     name: "Segunda Provincial",
     groups: ["8 tableros", "4 tableros"],
-    boards: "Grupos de 8 tableros y grupos de 4 tableros. El C juega en Valencia Sur 2 (8T) y el D en Valencia Sur (4T)",
-    up: "Según las bases de la Circular 36/2026",
-    down: "Según las bases de la Circular 36/2026",
+    boards: "130 equipos en 15 grupos, de 8 y de 4 tableros. El C juega en Valencia Sur 2 (8T) y el D en Valencia Sur (4T)",
+    up: "15 ascensos a Primera Provincial (11 en Valencia). Promociones el 17 y el 24 de abril a las 17:00 (Circular 1/2027)",
+    down: "49 descensos a Tercera Provincial (36 en Valencia) (Circular 1/2027)",
   },
   {
     name: "Promoción",
