@@ -1,5 +1,5 @@
 // Everything here comes from the FACV's published information for the Interclubs 2027
-// (Circulares 34/2026 and 36/2026, the team update of 26-12-2026 and the force orders). Nothing is invented:
+// (Circulares 34/2026, 36/2026 and 37/2026 de Promoción, the team update of 26-12-2026 and the force orders). Nothing is invented:
 // what the federation has not published yet is shown as pending, with the date it is due.
 
 export const SEASON = 2027;
@@ -22,6 +22,7 @@ export const links = {
   facvPrivacidad: "https://www.facv.org/privacidad",
   reunionCapitanes: "https://www.facv.org/reunion-online-con-capitanes-y-delegados-de-equipos-del-interclubs-2027",
   ofertaArbitraje: "https://www.facv.org/oferta-de-arbitraje-para-el-interclubs-2027",
+  basesPromocion: "https://www.facv.org/circular-37-2025-bases-del-campeonato-por-equipos-promocion-2027",
 } as const;
 
 /** Local calendar date at noon, so a time zone never moves it to another day. */
@@ -78,8 +79,14 @@ export function groupsStatus(now: Date = new Date()): string {
 
 export type Article = { date: string; title: string; url: string; source: "FACV" | "Ajedrez Valenciano" };
 
-/** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 30-12-2026. */
+/** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 01-01-2027. */
 export const articles: Article[] = [
+  {
+    date: "2026-12-31",
+    title: "Circular 37/2026: bases de Promoción 2027 (E, F y G a las 15:30, ascienden 2 en Valencia Sur)",
+    url: links.basesPromocion,
+    source: "FACV",
+  },
   {
     date: "2026-12-30",
     title: "Interclubs 2027: grupos republicados (315 equipos), definitivos desde las 16:00",
@@ -316,8 +323,8 @@ export const categories: Category[] = [
   {
     name: "Promoción",
     groups: ["Valencia Sur"],
-    boards: "4 jugadores: cuatro sub-16, o tres sub-16 y un mayor de 16",
-    up: "Orden de fuerza y bases propias. No cuenta para el ELO FIDE",
+    boards: "4 tableros, inicio 15:30, 9 rondas en sistema liga. Cuatro sub-16, o tres sub-16 y un mayor de 16",
+    up: "Ascienden 2 a Segunda Provincial en Valencia Sur (Circular 37/2026). Orden de fuerza y bases propias. No cuenta para el ELO FIDE",
     down: "Sin descensos",
   },
 ];
@@ -352,12 +359,12 @@ export type Rule = { title: string; body: string };
  */
 export const mainArbiter: { name: string | null; note: string } = {
   name: null,
-  note: "Pendiente de confirmar: la FACV aún no ha publicado quién es el árbitro principal de 2027 (30 de diciembre). Solo ha sacado oferta de 2 plazas de árbitro adjunto, candidaturas hasta el 2 de enero a las 23:59. En cuanto lo designe, saldrá aquí.",
+  note: "Pendiente de confirmar: la FACV aún no ha publicado quién es el árbitro principal de 2027 (1 de enero). Solo ha sacado oferta de 2 plazas de árbitro adjunto, candidaturas hasta el 2 de enero a las 23:59; la Circular de Promoción tampoco nombra a su árbitro. En cuanto lo designe, saldrá aquí.",
 };
 
 /** Circular 36/2026, the points an arbiter or captain needs on match day. */
 export const matchRules: Rule[] = [
-  { title: "Hora de inicio", body: "17:00 en todas las categorías." },
+  { title: "Hora de inicio", body: "17:00 en el Interclubs. Promoción (equipos E, F y G) a las 15:30, según la Circular 37/2026." },
   {
     title: "Retraso a las 17:30",
     body: "Sólo si esa mañana hay competición por edades o interuniversitaria con jugadores afectados. Hay que avisar al rival y a la FACV con 48 horas, y la FACV debe autorizarlo.",
