@@ -83,7 +83,7 @@ export type Article = { date: string; title: string; url: string; source: "FACV"
 export const articles: Article[] = [
   {
     date: "2026-12-31",
-    title: "Circular 37/2026: bases de Promoción 2027 (E, F y G a las 15:30, ascienden 2 en Valencia Sur)",
+    title: "Circular 37/2026: bases de Promoción 2027 (E, F y G a las 17:00, ascienden 2 en Valencia Sur)",
     url: links.basesPromocion,
     source: "FACV",
   },
@@ -323,7 +323,7 @@ export const categories: Category[] = [
   {
     name: "Promoción",
     groups: ["Valencia Sur"],
-    boards: "4 tableros, inicio 15:30, 9 rondas en sistema liga. Cuatro sub-16, o tres sub-16 y un mayor de 16",
+    boards: "4 tableros, inicio 17:00 (16:30 si el sábado por la mañana hay competición provincial/autonómica), 9 rondas en sistema liga. Cuatro sub-16, o tres sub-16 y un mayor de 16",
     up: "Ascienden 2 a Segunda Provincial en Valencia Sur (Circular 37/2026). Orden de fuerza y bases propias. No cuenta para el ELO FIDE",
     down: "Sin descensos",
   },
@@ -364,7 +364,7 @@ export const mainArbiter: { name: string | null; note: string } = {
 
 /** Circular 36/2026, the points an arbiter or captain needs on match day. */
 export const matchRules: Rule[] = [
-  { title: "Hora de inicio", body: "17:00 en el Interclubs. Promoción (equipos E, F y G) a las 15:30, según la Circular 37/2026." },
+  { title: "Hora de inicio", body: "17:00 en todas las categorías, también Promoción (equipos E, F y G). Excepción: 16:30 si el sábado por la mañana hay competición provincial/autonómica, según la Circular 37/2026." },
   {
     title: "Retraso a las 17:30",
     body: "Sólo si esa mañana hay competición por edades o interuniversitaria con jugadores afectados. Hay que avisar al rival y a la FACV con 48 horas, y la FACV debe autorizarlo.",
