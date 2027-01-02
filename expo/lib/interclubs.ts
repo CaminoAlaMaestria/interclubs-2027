@@ -24,6 +24,7 @@ export const links = {
   ofertaArbitraje: "https://www.facv.org/oferta-de-arbitraje-para-el-interclubs-2027",
   basesPromocion: "https://www.facv.org/circular-37-2025-bases-del-campeonato-por-equipos-promocion-2027",
   ascensosSegunda: "https://www.facv.org/circular-1-2027-ascensos-y-descensos-de-segunda-provincial-del-campeonato-interclubs-2027",
+  reglamento2027: "https://www.facv.org/publicado-el-nuevo-reglamento-general-de-competiciones-2027",
 } as const;
 
 /** Local calendar date at noon, so a time zone never moves it to another day. */
@@ -85,7 +86,7 @@ export type NovedadFacv = { title: string; detail: string; url: string };
  * Lo último de la FACV, destacado en la portada a petición de Rafa
  * («los cambios los deberíamos poner más visibles en la app»).
  * Solo hechos publicados: los cambios concretos del Reglamento General 2027
- * se añadirán cuando estén extraídos, sin inventar artículos.
+ * vienen extraídos por F de la publicación oficial de la FACV.
  */
 export const novedadesFacv: NovedadFacv[] = [
   {
@@ -94,9 +95,13 @@ export const novedadesFacv: NovedadFacv[] = [
     url: links.ascensosSegunda,
   },
   {
-    title: "Reglamento General 2027",
-    detail: "Nuevo reglamento de la FACV. Estamos preparando el resumen de los cambios concretos; mientras, aquí está la página oficial del Interclubs 2027.",
-    url: links.facvInfo,
+    title: "Reglamento General 2027: cambios",
+    detail:
+      "Art. 47: en el orden de fuerza, un equipo con más tableros precede a otro de la misma categoría. " +
+      "Arts. 13 y 66: el material debe estar listo a la hora de inicio; si no, se descuenta del reloj del equipo local, y a los 30 minutos se pierden las partidas no empezadas. " +
+      "Art. 76: incomparecencia injustificada o dos justificadas: retirada del equipo, pérdida de la fianza y descenso sin repesca. " +
+      "Streaming: hay que comunicarlo a la FACV, con autorización de los capitanes y sin análisis directo.",
+    url: links.reglamento2027,
   },
 ];
 
