@@ -79,6 +79,27 @@ export function groupsStatus(now: Date = new Date()): string {
     : "Grupos republicados por la FACV el 30 de diciembre de 2026 (315 equipos), definitivos desde las 16:00";
 }
 
+export type NovedadFacv = { title: string; detail: string; url: string };
+
+/**
+ * Lo último de la FACV, destacado en la portada a petición de Rafa
+ * («los cambios los deberíamos poner más visibles en la app»).
+ * Solo hechos publicados: los cambios concretos del Reglamento General 2027
+ * se añadirán cuando estén extraídos, sin inventar artículos.
+ */
+export const novedadesFacv: NovedadFacv[] = [
+  {
+    title: "Circular 1/2027",
+    detail: "Ascensos y descensos de Segunda Provincial (equipos C y D). Promociones el 17 y el 24 de abril a las 17:00.",
+    url: links.ascensosSegunda,
+  },
+  {
+    title: "Reglamento General 2027",
+    detail: "Nuevo reglamento de la FACV. Estamos preparando el resumen de los cambios concretos; mientras, aquí está la página oficial del Interclubs 2027.",
+    url: links.facvInfo,
+  },
+];
+
 export type Article = { date: string; title: string; url: string; source: "FACV" | "Ajedrez Valenciano" };
 
 /** The FACV's competition diary and ajedrezvalenciano.com's interclubs2027 label, as of 01-01-2027. */

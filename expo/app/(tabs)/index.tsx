@@ -1,10 +1,10 @@
 import { Image } from "expo-image";
 import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SectionTitle, Source } from "@/components/blocks";
+import { Group, Icon, SectionTitle, Source } from "@/components/blocks";
 import { MatchCard } from "@/components/crest";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useNow } from "@/components/native";
@@ -17,13 +17,15 @@ import {
   isPublished,
   longDate,
   nextRound,
+  novedadesFacv,
   rounds,
   shortDate,
   START_TIME,
   teams,
   weekdayDate, groupsStatus } from "@/lib/interclubs";
 import { READABLE_WIDTH } from "@/lib/layout";
-import { heroAmber, heroNavy, space } from "@/lib/theme";
+import { openLink } from "@/lib/open";
+import { heroAmber, heroNavy, space, useThemeColors } from "@/lib/theme";
 
 export default function InterclubsScreen() {
   const insets = useSafeAreaInsets();
@@ -31,6 +33,7 @@ export default function InterclubsScreen() {
   const { width } = useWindowDimensions();
   const focused = useIsFocused();
   const now = useNow("hour");
+  const c = useThemeColors();
 
   const next = nextRound(now);
   const pictureHeight = Math.min(width, READABLE_WIDTH) * 0.75;
@@ -88,6 +91,34 @@ export default function InterclubsScreen() {
         </View>
 
         <View className="bg-background" style={[column, { paddingHorizontal: space.margin }]}>
+          <SectionTitle first>Novedades FACV</SectionTitle>
+          <View style={{ borderLeftWidth: 5, borderLeftColor: heroAmber, borderRadius: 16, overflow: "hidden" }}>
+            <Group>
+              {novedadesFacv.map((n) => (
+                <Pressable
+                  key={n.title}
+                  accessibilityRole="link"
+                  accessibilityLabel={`${n.title}. ${n.detail}`}
+                  onPress={() => openLink(n.url, n.title)}
+                  className="min-h-[52px] flex-row items-center gap-item px-inset py-item active:bg-secondary"
+                >
+                  <View className="flex-1 gap-inline">
+                    <View className="flex-row items-center gap-item">
+                      <Text className="text-[17px] font-bold leading-[22px]">{n.title}</Text>
+                      <Text
+                        className="text-[11px] font-extrabold leading-[14px]"
+                        style={{ color: "#03104a", backgroundColor: heroAmber, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" }}
+                      >
+                        NUEVO
+                      </Text>
+                    </View>
+                    <Text className="text-[15px] leading-[21px] text-muted-foreground">{n.detail}</Text>
+                  </View>
+                  <Icon sf="chevron.right" color={c.mutedForeground} size={18} />
+                </Pressable>
+              ))}
+            </Group>
+          </View>
           <SectionTitle>{next ? "Próxima jornada" : "Equipos del club"}</SectionTitle>
           <View className="gap-item">
             {teams.map((t) => (
