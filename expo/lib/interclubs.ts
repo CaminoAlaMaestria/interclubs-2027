@@ -80,7 +80,7 @@ export function groupsStatus(now: Date = new Date()): string {
     : "Grupos republicados por la FACV el 30 de diciembre de 2026 (315 equipos), definitivos desde las 16:00";
 }
 
-export type NovedadFacv = { title: string; detail: string; url: string };
+export type NovedadFacv = { title: string; detail: string; url: string; ruta?: string };
 
 /**
  * Lo último de la FACV, destacado en la portada a petición de Rafa
@@ -95,13 +95,10 @@ export const novedadesFacv: NovedadFacv[] = [
     url: links.ascensosSegunda,
   },
   {
-    title: "Reglamento General 2027: cambios",
-    detail:
-      "Art. 47: en el orden de fuerza, un equipo con más tableros precede a otro de la misma categoría. " +
-      "Arts. 13 y 66: el material debe estar listo a la hora de inicio; si no, se descuenta del reloj del equipo local, y a los 30 minutos se pierden las partidas no empezadas. " +
-      "Art. 76: incomparecencia injustificada o dos justificadas: retirada del equipo, pérdida de la fianza y descenso sin repesca. " +
-      "Streaming: hay que comunicarlo a la FACV, con autorización de los capitanes y sin análisis directo.",
+    title: "Reglamento General 2027: cambios en rojo",
+    detail: "Los cambios tal cual los resalta la FACV en su PDF, sin resumir: artículos 13, 27, 31, 35, 47, 51, 57, 64, 66, 68, 72, 73 y 76.",
     url: links.reglamento2027,
+    ruta: "/novedades-facv",
   },
 ];
 

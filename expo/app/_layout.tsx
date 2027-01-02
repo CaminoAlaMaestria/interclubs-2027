@@ -118,6 +118,7 @@ export default function RootLayout() {
                     <Stack.Screen name="calendario" options={pushed("Calendario")} />
                     <Stack.Screen name="fechas-clave" options={pushed("Fechas clave")} />
                     <Stack.Screen name="diario" options={pushed("Diario de la competición")} />
+                    <Stack.Screen name="novedades-facv" options={pushed("Novedades FACV")} />
                     <Stack.Screen name="cronicas" options={pushed("Crónicas")} />
                     <Stack.Screen name="arbitro" options={pushed("Árbitro interclubs")} />
                     <Stack.Screen name="rivales" options={pushed("Estudiar rivales")} />

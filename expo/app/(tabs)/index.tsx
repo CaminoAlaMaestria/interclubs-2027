@@ -99,7 +99,7 @@ export default function InterclubsScreen() {
                   key={n.title}
                   accessibilityRole="link"
                   accessibilityLabel={`${n.title}. ${n.detail}`}
-                  onPress={() => openLink(n.url, n.title)}
+                  onPress={() => (n.ruta ? router.push(n.ruta as never) : openLink(n.url, n.title))}
                   className="min-h-[52px] flex-row items-center gap-item px-inset py-item active:bg-secondary"
                 >
                   <View className="flex-1 gap-inline">
